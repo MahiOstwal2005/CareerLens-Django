@@ -2,8 +2,55 @@
 {% load static %}
 {% block content %}
 <div class="container my-5">
-  <h2 class="fw-bold mb-4">CareerLens Dashboard</h2>
+  <h2 class="fw-bold mb-2">CareerLens Dashboard</h2>
   <p class="text-muted mb-4">Manage your resumes and portfolios, view ATS scores, and get actionable insights to boost your job search.</p>
+
+  {% if tier == 'premium' %}
+  <!-- PREMIUM EXCLUSIVE: AI Resume & Portfolio Builder Studio Banner -->
+  <div class="card border-0 shadow-lg rounded-4 mb-5 overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #064e3b 100%); color: white;">
+    <div class="card-body p-4 p-md-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <div class="d-inline-flex align-items-center gap-2 mb-3">
+            <span class="badge rounded-pill px-3 py-1 fw-bold" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+              ★ PREMIUM AI STUDIO
+            </span>
+            <span class="small fw-semibold" style="color: #6ee7b7;">Powered by Your Profile Details</span>
+          </div>
+          <h3 class="fw-bolder text-white mb-2">Build Your Resume & Portfolio in One Click</h3>
+          <p class="mb-0" style="color: #cbd5e1; max-width: 580px;">
+            Your Premium plan unlocks instant AI generation using your saved Profile details (College, Program, Semester, Skills, and Interests). Customize templates, edit inline, and export to PDF or HTML.
+          </p>
+        </div>
+        <div class="col-lg-5">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-4 h-100 text-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                <div class="fs-3 mb-2">📄</div>
+                <h6 class="fw-bold text-white mb-1">Resume Builder</h6>
+                <p class="small mb-3" style="color: #94a3b8; font-size: 0.78rem;">ATS-ready templates from Profile</p>
+                <a href="{% url 'resume_builder' %}" class="btn btn-primary btn-sm rounded-pill w-100 fw-bold py-2">
+                  Build Resume →
+                </a>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-4 h-100 text-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                <div class="fs-3 mb-2">🌐</div>
+                <h6 class="fw-bold text-white mb-1">Portfolio Builder</h6>
+                <p class="small mb-3" style="color: #94a3b8; font-size: 0.78rem;">Personal site from Profile</p>
+                <a href="{% url 'portfolio_builder' %}" class="btn btn-outline-light btn-sm rounded-pill w-100 fw-bold py-2">
+                  Build Portfolio →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <style>
     .image-3d-view {
       transition: all 0.5s ease;

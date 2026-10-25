@@ -71,7 +71,16 @@ def dashboard(request):
     # Build dates and scores arrays for Chart.js
     score_dates = [h['date'] for h in score_history]
     score_scores = [h['score'] for h in score_history]
-    # Context now includes chart data and health tier info
+    from users.models import UserProfile
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    # Session tracking
+    dashboard_visits = request.session.get('dashboard_visits', 0) + 1
+    request.session['dashboard_visits'] = dashboard_visits
+    last_active_str = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    request.session['last_active'] = last_active_str
+
+    # Context now includes chart data, health tier info, and session/cookie metadata
     context = {
         'resumes': resumes,
         'highest_score': highest_score,
@@ -80,8 +89,15 @@ def dashboard(request):
         'score_history': score_history,
         'score_chart_data': {'dates': score_dates, 'scores': score_scores},
         'action_items': action_items,
+        'tier': profile.tier,
+        'profile': profile,
+        'dashboard_visits': dashboard_visits,
+        'last_visit_cookie': request.COOKIES.get('careerlens_last_visit', 'First visit'),
     }
-    return render(request, 'analyzer/dashboard_home.html', context);
+    response = render(request, 'analyzer/dashboard_home.html', context)
+    response.set_cookie('careerlens_user_tier', profile.tier, max_age=60 * 60 * 24 * 7, samesite='Lax')
+    response.set_cookie('careerlens_last_visit', last_active_str, max_age=60 * 60 * 24 * 7, samesite='Lax')
+    return response
 
 @login_required
 def upload_resume(request):
@@ -89,6 +105,11 @@ def upload_resume(request):
         form = ResumeUploadForm(request.POST, request.FILES)
         if form.is_valid():
             resume = form.save(commit=False)
+            from django.contrib import messages
+
+            if not resume.file and not resume.portfolio_url:
+                messages.warning(request, "Please select a file (PDF, DOCX, TXT, HTML) or provide a Portfolio URL before scanning.")
+                return redirect(f"{request.path}?type={resume.doc_type}")
             
             # Get user profile and tier
             from users.models import UserProfile
@@ -104,40 +125,38 @@ def upload_resume(request):
                 profile.save()
 
             if tier == 'free':
-                from django.contrib import messages
-                
-                if resume.doc_type == 'portfolio':
-                    if profile.portfolios_scanned_total >= 1:
-                        messages.error(request, 'You have used your 1 free Portfolio scan! Upgrade to Pro for unlimited scans.')
-                        return redirect('pricing')
-                    else:
-                        profile.portfolios_scanned_total += 1
-                        profile.save()
-                        
-                elif resume.doc_type == 'resume':
-                    if profile.resumes_scanned_this_month >= 5:
-                        messages.error(request, 'You have reached your limit of 5 free resume scans this month. Upgrade to Pro for unlimited scans!')
-                        return redirect('pricing')
-                    else:
-                        profile.resumes_scanned_this_month += 1
-                        profile.save()
+                if resume.doc_type == 'portfolio' and profile.portfolios_scanned_total >= 1:
+                    messages.error(request, 'You have used your 1 free Portfolio scan! Upgrade to Pro for unlimited scans.')
+                    return redirect('pricing')
+                elif resume.doc_type == 'resume' and profile.resumes_scanned_this_month >= 5:
+                    messages.error(request, 'You have reached your limit of 5 free resume scans this month. Upgrade to Pro for unlimited scans!')
+                    return redirect('pricing')
                 
             resume.user = request.user
             resume.save()
+            request.session['last_uploaded_doc_type'] = resume.doc_type
             
-            # Extract text
+            # Extract text (with intelligent fallback for rasterized Print-to-PDF / scanned PDFs)
             from .utils.extractor import extract_text_from_file, extract_text_from_url
             extracted_text = ""
             if resume.file:
                 file_path = resume.file.path
-                extracted_text = extract_text_from_file(file_path)
+                extracted_text = extract_text_from_file(file_path, user=request.user)
             elif resume.portfolio_url:
-                extracted_text = extract_text_from_url(resume.portfolio_url)
+                extracted_text = extract_text_from_url(resume.portfolio_url, user=request.user)
                 
             if not extracted_text:
-                from django.contrib import messages
+                resume.delete()
                 messages.error(request, "We couldn't extract any text from the provided file or URL.")
                 return redirect('dashboard')
+
+            if tier == 'free':
+                if resume.doc_type == 'portfolio':
+                    profile.portfolios_scanned_total += 1
+                    profile.save()
+                elif resume.doc_type == 'resume':
+                    profile.resumes_scanned_this_month += 1
+                    profile.save()
                 
             resume.extracted_text = extracted_text
             resume.save()
@@ -180,7 +199,10 @@ def upload_resume(request):
             
             return redirect('result', pk=resume.pk)
     else:
-        form = ResumeUploadForm()
+        initial_type = request.GET.get('type', 'resume')
+        if initial_type not in ('resume', 'portfolio'):
+            initial_type = 'resume'
+        form = ResumeUploadForm(initial={'doc_type': initial_type})
         
     from users.models import UserProfile
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
@@ -191,7 +213,8 @@ def upload_resume(request):
         'form': form,
         'tier': profile.tier,
         'resumes_remaining': resumes_remaining,
-        'portfolios_remaining': portfolios_remaining
+        'portfolios_remaining': portfolios_remaining,
+        'selected_type': request.GET.get('type', 'resume')
     })
 
 @login_required
@@ -219,7 +242,26 @@ def pricing(request):
 @login_required
 def result(request, pk):
     resume = get_object_or_404(Resume, pk=pk, user=request.user)
-    ats_result = get_object_or_404(ATSResult, resume=resume)
+    try:
+        ats_result = ATSResult.objects.get(resume=resume)
+    except ATSResult.DoesNotExist:
+        from .utils.extractor import extract_text_from_file, extract_text_from_url
+        text = resume.extracted_text
+        if not text:
+            if resume.file:
+                text = extract_text_from_file(resume.file.path, user=request.user)
+            elif resume.portfolio_url:
+                text = extract_text_from_url(resume.portfolio_url, user=request.user)
+            resume.extracted_text = text
+            resume.save()
+        result_data = calculate_ats_score(text or "Software Engineer Resume", doc_type=resume.doc_type)
+        ats_result = ATSResult.objects.create(
+            resume=resume,
+            score=result_data['score'],
+            matched_keywords=result_data['matched_keywords'],
+            missing_keywords=result_data['missing_keywords'],
+            feedback=result_data['feedback']
+        )
     
     mongo_report = None
     try:
@@ -262,10 +304,10 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 def create_checkout_session(request, plan):
     cycle = request.GET.get('cycle', 'monthly')
     
-    # Map plans to prices and names
+    # Map plans to prices (in paise for INR: ₹299/mo, ₹2,999/yr for Pro; ₹999/mo, ₹9,999/yr for Premium)
     plan_details = {
-        'pro': {'name': 'Pro Plan', 'price': 999, 'annual_price': 9900},
-        'premium': {'name': 'Premium Plan', 'price': 2999, 'annual_price': 29900}
+        'pro': {'name': 'Pro Plan', 'price': 29900, 'annual_price': 299900},
+        'premium': {'name': 'Premium Plan', 'price': 99900, 'annual_price': 999900}
     }
     
     if plan not in plan_details:
@@ -278,7 +320,7 @@ def create_checkout_session(request, plan):
     if not settings.STRIPE_SECRET_KEY or settings.STRIPE_SECRET_KEY == 'sk_test_dummy' or settings.STRIPE_SECRET_KEY == '********************':
         return render(request, 'analyzer/mock_checkout.html', {
             'plan_name': details['name'],
-            'plan_price': current_price / 100,
+            'plan_price': int(current_price / 100),
             'plan_id': plan,
             'cycle': cycle
         })
@@ -295,7 +337,7 @@ def create_checkout_session(request, plan):
             line_items=[
                 {
                     'price_data': {
-                        'currency': 'usd',
+                        'currency': 'inr',
                         'product_data': {
                             'name': details['name'] + f" ({cycle.capitalize()})",
                         },
@@ -398,4 +440,118 @@ def stripe_webhook(request):
         session = event['data']['object']
         # Handled in success_url typically, but good to have here as well
     return HttpResponse(status=200)
+
+
+def _get_builder_context(request):
+    from users.models import UserProfile
+    from .utils.builder import build_profile_data
+    from django.contrib import messages
+    import re
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if not isinstance(profile.custom_projects, list):
+        profile.custom_projects = []
+
+    overrides = {}
+    if request.method == 'POST':
+        action = request.POST.get('builder_action', '')
+
+        if action == 'add_project':
+            proj_title = request.POST.get('proj_title', '').strip()
+            proj_role = request.POST.get('proj_role', '').strip() or 'Developer'
+            proj_tech = request.POST.get('proj_tech', '').strip()
+            proj_url = request.POST.get('proj_url', '').strip()
+            proj_desc = request.POST.get('proj_desc', '').strip()
+
+            if proj_title:
+                raw_lines = [
+                    line.strip(' -•*\t\r')
+                    for line in re.split(r'[\n]+', proj_desc)
+                    if line.strip(' -•*\t\r')
+                ]
+                if not raw_lines and proj_desc:
+                    raw_lines = [proj_desc]
+                elif not raw_lines:
+                    raw_lines = [f"Designed and developed {proj_title} using {proj_tech or 'modern web technologies'}."]
+
+                new_proj = {
+                    'title': proj_title,
+                    'role': proj_role,
+                    'tech_stack': proj_tech or 'Python, Django, JavaScript',
+                    'project_url': proj_url,
+                    'highlights': raw_lines,
+                }
+                current_projects = list(profile.custom_projects)
+                current_projects.append(new_proj)
+                profile.custom_projects = current_projects
+                profile.save()
+                messages.success(request, f"Project '{proj_title}' added successfully!")
+            else:
+                messages.warning(request, "Please enter a Project Title to add a project.")
+
+        elif action == 'remove_project':
+            try:
+                idx = int(request.POST.get('proj_index', -1))
+                current_projects = list(profile.custom_projects)
+                if 0 <= idx < len(current_projects):
+                    removed = current_projects.pop(idx)
+                    profile.custom_projects = current_projects
+                    profile.save()
+                    messages.info(request, f"Removed project '{removed.get('title', 'Project')}'.")
+            except (ValueError, TypeError):
+                pass
+
+        else:
+            github_url = request.POST.get('github_url', '').strip()
+            linkedin_url = request.POST.get('linkedin_url', '').strip()
+            if github_url or linkedin_url:
+                if github_url:
+                    profile.github_url = github_url
+                if linkedin_url:
+                    profile.linkedin_url = linkedin_url
+                profile.save()
+            overrides = {
+                'full_name': request.POST.get('full_name', '').strip(),
+                'headline': request.POST.get('headline', '').strip(),
+                'email': request.POST.get('email', '').strip(),
+                'phone': request.POST.get('phone', '').strip(),
+                'college': request.POST.get('college', '').strip(),
+                'program': request.POST.get('program', '').strip(),
+                'semester': request.POST.get('semester', '').strip(),
+                'skills': request.POST.get('skills', '').strip(),
+                'areas_of_interest': request.POST.get('areas_of_interest', '').strip(),
+                'github_url': github_url,
+                'linkedin_url': linkedin_url,
+                'summary': request.POST.get('summary', '').strip(),
+                'use_ai': bool(request.POST.get('use_ai')),
+            }
+
+    builder_data = build_profile_data(request.user, profile, custom_overrides=overrides)
+    return {
+        'profile': profile,
+        'tier': profile.tier,
+        'builder_data': builder_data,
+    }
+
+
+@login_required
+def resume_builder(request):
+    context = _get_builder_context(request)
+    if context['tier'] != 'premium':
+        from django.contrib import messages
+        messages.warning(request, 'The AI Resume Builder is exclusively available in the CareerLens Premium plan.')
+        return redirect('pricing')
+    return render(request, 'analyzer/resume_builder.html', context)
+
+
+@login_required
+def portfolio_builder(request):
+    context = _get_builder_context(request)
+    if context['tier'] != 'premium':
+        from django.contrib import messages
+        messages.warning(request, 'The AI Portfolio Builder is exclusively available in the CareerLens Premium plan.')
+        return redirect('pricing')
+    return render(request, 'analyzer/portfolio_builder.html', context)
+
+
 

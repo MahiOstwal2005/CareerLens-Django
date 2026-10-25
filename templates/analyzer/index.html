@@ -6,14 +6,14 @@
 <div class="container min-vh-75 mt-4 mt-lg-5 animate-fade-in mb-5 pb-5">
     <div class="row align-items-center">
         <div class="col-lg-6 pe-lg-5 mb-5 mb-lg-0">
-            <span class="text-uppercase fw-bold text-primary mb-3 d-block" style="letter-spacing: 1px;">Resume Checker</span>
-            <h1 class="hero-heading mb-4">Is your resume good enough?</h1>
-            <p class="hero-subheading mb-4">A free and fast AI resume checker doing 27 crucial checks to ensure your resume’s content, layout and design is technically compatible with the applicant tracking systems and get you interview callbacks.</p>
+            <span class="text-uppercase fw-bold text-primary mb-3 d-block" style="letter-spacing: 1px;">Resume & Portfolio Checker</span>
+            <h1 class="hero-heading mb-4">Is your resume or portfolio good enough?</h1>
+            <p class="hero-subheading mb-4">A free and fast AI resume and portfolio checker doing 27 crucial checks to ensure your content, layout and design is technically compatible with applicant tracking systems and gets you interview callbacks.</p>
             
             <ul class="list-unstyled mb-5">
                 <li class="d-flex align-items-center mb-3">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary me-3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                    <span class="fs-5">Instant ATS Score</span>
+                    <span class="fs-5">Instant ATS & Portfolio Score</span>
                 </li>
                 <li class="d-flex align-items-center mb-3">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary me-3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
@@ -30,18 +30,18 @@
             <div class="card p-4 p-md-5 shadow-lg border-0" style="border-radius: 20px;">
                 <div class="upload-zone mb-4">
                     <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary mb-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <h4 class="fw-bold mb-2">Drop your resume here or choose a file.</h4>
-                    <p class="text-muted mb-4">PDF & DOCX only. Max 2MB file size.</p>
+                    <h4 class="fw-bold mb-2">Upload your resume or portfolio</h4>
+                    <p class="text-muted mb-4">PDF, DOCX, TXT, HTML or direct Portfolio URL.</p>
                     
                     {% if user.is_authenticated %}
                     <form method="POST" action="{% url 'upload_resume' %}" enctype="multipart/form-data">
                         {% csrf_token %}
                         {{ form|crispy }}
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 py-3" style="font-size: 1.1rem;">Upload Your Resume</button>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 py-3" style="font-size: 1.1rem;">Analyze Resume / Portfolio</button>
                     </form>
                     {% else %}
                     <div class="text-center py-4">
-                        <p class="mb-4 text-muted">Please sign in or create an account to upload your resume for AI analysis.</p>
+                        <p class="mb-4 text-muted">Please sign in or create an account to upload your resume or portfolio for AI analysis.</p>
                         <a href="{% url 'login' %}" class="btn btn-primary btn-lg w-100 py-3" style="font-size: 1.1rem;">Login to Upload</a>
                         <p class="mt-4 mb-0 text-muted small">Don't have an account? <a href="{% url 'register' %}" class="text-primary text-decoration-none fw-bold">Sign up here</a></p>
                     </div>

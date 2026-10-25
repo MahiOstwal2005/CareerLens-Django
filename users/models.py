@@ -18,6 +18,9 @@ class UserProfile(models.Model):
     areas_of_interest = models.TextField(blank=True, null=True)
     portfolio_url = models.URLField(max_length=500, blank=True, null=True)
     resume_link = models.URLField(max_length=500, blank=True, null=True)
+    github_url = models.URLField(max_length=500, blank=True, null=True)
+    linkedin_url = models.URLField(max_length=500, blank=True, null=True)
+    custom_projects = models.JSONField(default=list, blank=True)
     
     # Tier Limits Tracking
     resumes_scanned_this_month = models.IntegerField(default=0)

@@ -85,8 +85,8 @@ def edit_profile(request):
                         'semester': profile.semester,
                         'skills': profile.skills,
                         'areas_of_interest': profile.areas_of_interest,
-                        'portfolio_url': profile.portfolio_url,
-                        'resume_link': profile.resume_link
+                        'github_url': profile.github_url,
+                        'linkedin_url': profile.linkedin_url,
                     }},
                     upsert=True
                 )
@@ -129,4 +129,9 @@ def toggle_theme(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     profile.dark_mode = not profile.dark_mode
     profile.save()
-    return JsonResponse({'status': 'success', 'dark_mode': profile.dark_mode})
+    theme_value = 'dark' if profile.dark_mode else 'light'
+    request.session['theme'] = theme_value
+    response = JsonResponse({'status': 'success', 'dark_mode': profile.dark_mode, 'theme': theme_value})
+    response.set_cookie('careerlens_theme', theme_value, max_age=60 * 60 * 24 * 30, samesite='Lax')
+    return response
+

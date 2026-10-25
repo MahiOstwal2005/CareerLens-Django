@@ -85,12 +85,22 @@ body {
     transition: color 0.2s ease;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.active-nav {
     color: var(--primary) !important;
 }
 
-.navbar:hover {
-    /* Navbar hover styles if any */
+.nav-upload-group .btn-outline-primary {
+    border-color: var(--border);
+    transition: all 0.2s ease;
+}
+
+.nav-upload-group:hover .btn-outline-primary {
+    border-color: var(--primary);
+}
+
+.nav-upload-group .dropdown-item:hover {
+    background-color: var(--light);
 }
 
 .profile-container-bg {

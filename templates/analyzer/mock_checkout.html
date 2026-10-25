@@ -152,7 +152,7 @@
                 </div>
                 
                 <button type="submit" class="pay-btn" id="payButton">
-                    Pay ${{ plan_price }}
+                    Pay ₹{{ plan_price }}
                 </button>
                 
                 <div class="text-center mt-3">
@@ -170,14 +170,14 @@
                     <div class="fw-bold">{{ plan_name }}</div>
                     <small class="text-muted">Billed {{ cycle }}</small>
                 </div>
-                <div class="fw-bold">${{ plan_price }}</div>
+                <div class="fw-bold">₹{{ plan_price }}</div>
             </div>
             
             <hr style="border-color: #e6ebf1;">
             
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="fw-bold fs-5">Total due today</div>
-                <div class="fw-bold fs-5">${{ plan_price }}</div>
+                <div class="fw-bold fs-5">₹{{ plan_price }}</div>
             </div>
             
             <div class="d-flex align-items-center text-muted small mt-4">

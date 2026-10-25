@@ -24,9 +24,9 @@
                         {% else %}Free Plan{% endif %}
                     </h3>
                     <p class="text-muted m-0">
-                        {% if profile.tier == 'premium' %}$29.99 / month
-                        {% elif profile.tier == 'pro' %}$9.99 / month
-                        {% else %}$0 / month{% endif %}
+                        {% if profile.tier == 'premium' %}₹999 / month
+                        {% elif profile.tier == 'pro' %}₹299 / month
+                        {% else %}₹0 / month{% endif %}
                     </p>
                 </div>
                 <div class="mt-3 mt-md-0">
@@ -90,6 +90,29 @@
         </div>
     </div>
     
+    {% if profile.tier == 'premium' %}
+    <!-- Premium Builder Suite Card -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #064e3b 100%); color: white;">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold m-0 text-white">✨ AI Resume & Portfolio Builder</h5>
+                <span class="badge rounded-pill px-3 py-1" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">Premium Exclusive</span>
+            </div>
+            <p class="small mb-3" style="color: #cbd5e1;">
+                Automatically generate an ATS-optimized Resume or a personal Portfolio Website using your saved CareerLens Profile details.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'resume_builder' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">
+                    📄 Build Resume from Profile
+                </a>
+                <a href="{% url 'portfolio_builder' %}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-bold">
+                    🌐 Build Portfolio from Profile
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Billing History / Documents -->
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4 text-center">

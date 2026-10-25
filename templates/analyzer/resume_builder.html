@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #resumePreviewSheet, #resumePreviewSheet * {
+            visibility: visible;
+        }
+        #resumePreviewSheet {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 20px !important;
+        }
+        .no-print {
+            display: none !important;
+        }
+    }
+
+    .resume-sheet {
+        background: #ffffff;
+        color: #1f2937;
+        border-radius: 12px;
+        padding: 44px 48px;
+        min-height: 840px;
+        font-family: 'Inter', sans-serif;
+        border: 1px solid #e5e7eb;
+        transition: all 0.25s ease;
+    }
+
+    .resume-sheet.theme-emerald .resume-accent {
+        color: #2DC08D !important;
+    }
+    .resume-sheet.theme-emerald .resume-divider {
+        border-bottom: 2px solid #2DC08D;
+    }
+    .resume-sheet.theme-emerald .skill-chip {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .resume-sheet.theme-faang .resume-accent {
+        color: #0f172a !important;
+    }
+    .resume-sheet.theme-faang .resume-divider {
+        border-bottom: 2px solid #0f172a;
+    }
+    .resume-sheet.theme-faang .skill-chip {
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+    }
+
+    .resume-sheet.theme-royal .resume-accent {
+        color: #2563eb !important;
+    }
+    .resume-sheet.theme-royal .resume-divider {
+        border-bottom: 2px solid #2563eb;
+    }
+    .resume-sheet.theme-royal .skill-chip {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .skill-chip {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin: 0 6px 6px 0;
+    }
+</style>
+
+<div class="container my-4 animate-fade-in">
+    <!-- Top Header Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 no-print gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill px-3 py-1 fw-bold" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+                    ★ PREMIUM FEATURE
+                </span>
+                <span class="text-muted small fw-semibold">Auto-Generated from Your Profile</span>
+            </div>
+            <h2 class="fw-bolder mb-0 text-dark">AI Resume Builder</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'portfolio_builder' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold d-flex align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg>
+                Switch to Portfolio Builder
+            </a>
+            <a href="{% url 'profile' %}" class="btn btn-light border rounded-pill px-4 fw-semibold">
+                Back to Profile
+            </a>
+        </div>
+    </div>
+
+    {% if tier != 'premium' %}
+    <!-- PREMIUM GATE CARD FOR FREE / PRO USERS -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden my-4">
+        <div class="card-body p-4 p-md-5 text-center" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 55%, #fffbeb 100%);">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 72px; height: 72px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>
+                </svg>
+            </div>
+            <h3 class="fw-bolder mb-2 text-dark">Unlock 1-Click AI Resume Builder</h3>
+            <p class="text-muted max-w-700 mx-auto mb-4">
+                The <strong>AI Resume Builder</strong> is an exclusive <strong>CareerLens Premium</strong> feature. It automatically transforms your profile details (<strong>{{ builder_data.full_name }}</strong>, <strong>{{ builder_data.college }}</strong>, <strong>{{ builder_data.program }}</strong>, and your skills) into a FAANG-grade, ATS-ready resume in one click!
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{% url 'create_checkout_session' 'premium' %}?cycle=monthly" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow">
+                    Upgrade to Premium (₹999/mo)
+                </a>
+                <a href="{% url 'pricing' %}" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-bold">
+                    Compare Plans
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- FULL INTERACTIVE PREMIUM RESUME BUILDER -->
+    <div class="row g-4">
+        <!-- LEFT PANEL: Profile Source, Project Manager & Controls -->
+        <div class="col-lg-4 no-print">
+            <!-- 1. MANAGE YOUR PROJECTS CARD (ADD / REMOVE USER PROJECTS) -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-dark">🚀 Your Projects</h5>
+                        <span class="badge bg-primary rounded-pill">{{ builder_data.projects|length }} Added</span>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Add or remove your own projects for your Resume & Portfolio:
+                    </p>
+
+                    {% if builder_data.projects %}
+                    <div class="mb-3">
+                        {% for proj in builder_data.projects %}
+                        <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 bg-light border">
+                            <div class="me-2 text-truncate">
+                                <div class="fw-bold small text-dark text-truncate">{{ proj.title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ proj.tech_stack }}</div>
+                            </div>
+                            <form method="POST" action="{% url 'resume_builder' %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="builder_action" value="remove_project">
+                                <input type="hidden" name="proj_index" value="{{ forloop.counter0 }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold" title="Remove Project">
+                                    ✕ Remove
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light border small text-muted py-2 px-3 mb-3">
+                        No projects added yet. Add your first project below!
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'resume_builder' %}" class="border-top pt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="builder_action" value="add_project">
+                        <h6 class="fw-bold small text-primary mb-2">+ Add New Project</h6>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Project Title *</label>
+                            <input type="text" name="proj_title" class="form-control form-control-sm" placeholder="e.g. CareerLens AI Analyzer" required>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Your Role</label>
+                                <input type="text" name="proj_role" class="form-control form-control-sm" placeholder="e.g. Full-Stack Dev">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Tech Stack</label>
+                                <input type="text" name="proj_tech" class="form-control form-control-sm" placeholder="Python, Django, React">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">GitHub / Live URL (Optional)</label>
+                            <input type="url" name="proj_url" class="form-control form-control-sm" placeholder="https://github.com/username/project">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">Project Details / Bullet Points (1 per line)</label>
+                            <textarea name="proj_desc" rows="3" class="form-control form-control-sm" placeholder="Built REST API and authentication flow&#10;Designed responsive dashboard with Chart.js"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold py-2 rounded-pill">
+                            + Add Project to Resume
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. PROFILE DATA SOURCE CARD -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Profile Data Source</h5>
+                        <a href="{% url 'edit_profile' %}" class="small text-primary fw-semibold text-decoration-none">Edit Profile ↗</a>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Pre-filled directly from your CareerLens Profile:
+                    </p>
+
+                    <!-- Template Style Switcher -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted mb-1">Resume Template Style</label>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-primary active" onclick="setResumeTheme('theme-emerald', this)">Emerald</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="setResumeTheme('theme-faang', this)">FAANG Classic</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="setResumeTheme('theme-royal', this)">Royal Blue</button>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{% url 'resume_builder' %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Full Name</label>
+                            <input type="text" name="full_name" id="inFullName" class="form-control form-control-sm" value="{{ builder_data.full_name }}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Professional Headline</label>
+                            <input type="text" name="headline" id="inHeadline" class="form-control form-control-sm" value="{{ builder_data.headline }}">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Email</label>
+                                <input type="email" name="email" id="inEmail" class="form-control form-control-sm" value="{{ builder_data.email }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Phone</label>
+                                <input type="text" name="phone" id="inPhone" class="form-control form-control-sm" value="{{ builder_data.phone }}">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-semibold mb-1">College / University</label>
+                                <input type="text" name="college" id="inCollege" class="form-control form-control-sm" value="{{ builder_data.college }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Semester</label>
+                                <input type="text" name="semester" id="inSemester" class="form-control form-control-sm" value="{{ builder_data.semester }}">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Degree / Program</label>
+                            <input type="text" name="program" id="inProgram" class="form-control form-control-sm" value="{{ builder_data.program }}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Skills (from Profile)</label>
+                            <textarea name="skills" id="inSkills" rows="2" class="form-control form-control-sm">{{ builder_data.skills_raw }}</textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Areas of Interest</label>
+                            <input type="text" name="areas_of_interest" id="inInterests" class="form-control form-control-sm" value="{{ builder_data.interests_raw }}">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">GitHub URL</label>
+                                <input type="url" name="github_url" class="form-control form-control-sm" placeholder="https://github.com/..." value="{{ builder_data.github_url }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">LinkedIn URL</label>
+                                <input type="url" name="linkedin_url" class="form-control form-control-sm" placeholder="https://linkedin.com/in/..." value="{{ builder_data.linkedin_url }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">Executive Summary</label>
+                            <textarea name="summary" id="inSummary" rows="3" class="form-control form-control-sm">{{ builder_data.summary }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-outline-primary fw-bold py-2 rounded-pill">
+                                Apply Profile Updates
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Live ATS Resume Document + Export Toolbar -->
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-4 shadow-sm mb-3 border no-print">
+                <span class="small fw-semibold text-muted">
+                    💡 Tip: Click directly on any text in the resume below to edit inline before exporting!
+                </span>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
+                        Download / Print PDF
+                    </button>
+                    <button type="button" onclick="downloadResumeHTML()" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                        Export HTML
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESUME SHEET -->
+            <div id="resumePreviewSheet" class="resume-sheet theme-emerald shadow" contenteditable="true" spellcheck="false">
+                <!-- Header -->
+                <div class="resume-divider pb-3 mb-4">
+                    <h1 class="fw-bolder mb-1 resume-accent" id="outFullName" style="font-size: 2.2rem; letter-spacing: -0.5px;">{{ builder_data.full_name }}</h1>
+                    <h5 class="fw-semibold text-secondary mb-2" id="outHeadline">{{ builder_data.headline }}</h5>
+                    <div class="d-flex flex-wrap gap-3 small text-muted fw-medium">
+                        <span id="outEmail">✉ {{ builder_data.email }}</span>
+                        <span id="outPhone">☎ {{ builder_data.phone }}</span>
+                        <span>📍 {{ builder_data.location }}</span>
+                        {% if builder_data.github_url %}
+                        <span><a href="{{ builder_data.github_url }}" target="_blank" class="text-decoration-none resume-accent">💻 GitHub: {{ builder_data.github_url }}</a></span>
+                        {% endif %}
+                        {% if builder_data.linkedin_url %}
+                        <span><a href="{{ builder_data.linkedin_url }}" target="_blank" class="text-decoration-none resume-accent">🔗 LinkedIn: {{ builder_data.linkedin_url }}</a></span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Executive Summary -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase fw-bolder resume-accent mb-2" style="letter-spacing: 1px; font-size: 0.85rem;">Executive Summary</h6>
+                    <p class="mb-0" id="outSummary" style="font-size: 0.94rem; line-height: 1.6; color: #374151;">{{ builder_data.summary }}</p>
+                </div>
+
+                <!-- Education -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase fw-bolder resume-accent mb-2" style="letter-spacing: 1px; font-size: 0.85rem;">Education</h6>
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <div>
+                            <div class="fw-bold" id="outProgram" style="font-size: 1rem;">{{ builder_data.program }}</div>
+                            <div class="text-muted small fw-semibold" id="outCollege">{{ builder_data.college }}</div>
+                        </div>
+                        <span class="badge bg-light text-dark border fw-semibold" id="outSemester">Semester: {{ builder_data.semester }}</span>
+                    </div>
+                    <div class="small text-muted mt-1">
+                        <strong>Focus Areas:</strong> <span id="outInterests">{{ builder_data.interests_raw }}</span>
+                    </div>
+                </div>
+
+                <!-- Technical Skills -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase fw-bolder resume-accent mb-2" style="letter-spacing: 1px; font-size: 0.85rem;">Technical Skills & Core Competencies</h6>
+                    <div id="outSkillsContainer">
+                        {% for skill in builder_data.skills %}
+                        <span class="skill-chip">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Key Engineering Projects -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase fw-bolder resume-accent mb-3" style="letter-spacing: 1px; font-size: 0.85rem;">Featured Projects</h6>
+                    {% if builder_data.projects %}
+                    {% for proj in builder_data.projects %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <span class="fw-bold" style="font-size: 0.96rem;">
+                                {{ proj.title }} <span class="text-muted fw-normal">| {{ proj.role }}</span>
+                                {% if proj.project_url %}
+                                <a href="{{ proj.project_url }}" target="_blank" class="small ms-2 resume-accent text-decoration-none">🔗 Link</a>
+                                {% endif %}
+                            </span>
+                            <span class="small fw-semibold resume-accent">{{ proj.tech_stack }}</span>
+                        </div>
+                        <ul class="small mb-0 mt-1 ps-3" style="line-height: 1.55; color: #374151;">
+                            {% for bullet in proj.highlights %}
+                            <li>{{ bullet }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="p-3 rounded-3 bg-light border text-muted small no-print">
+                        No projects added yet. Use the <strong>+ Add New Project</strong> form on the left panel to add your projects.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Experience & Leadership -->
+                <div>
+                    <h6 class="text-uppercase fw-bolder resume-accent mb-3" style="letter-spacing: 1px; font-size: 0.85rem;">Experience & Academic Leadership</h6>
+                    {% for exp in builder_data.experience %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <span class="fw-bold" style="font-size: 0.96rem;">{{ exp.role }} — <span class="text-muted fw-semibold">{{ exp.organization }}</span></span>
+                            <span class="small text-muted fw-semibold">{{ exp.period }}</span>
+                        </div>
+                        <ul class="small mb-0 mt-1 ps-3" style="line-height: 1.55; color: #374151;">
+                            {% for bullet in exp.highlights %}
+                            <li>{{ bullet }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function setResumeTheme(themeClass, btn) {
+        const sheet = document.getElementById('resumePreviewSheet');
+        if (!sheet) return;
+        sheet.classList.remove('theme-emerald', 'theme-faang', 'theme-royal');
+        sheet.classList.add(themeClass);
+        btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function downloadResumeHTML() {
+        const sheet = document.getElementById('resumePreviewSheet');
+        if (!sheet) return;
+        const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ builder_data.full_name }} - Resume</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body { background: #f8fafc; font-family: 'Inter', sans-serif; padding: 40px 0; }
+.resume-sheet { max-width: 850px; margin: 0 auto; background: #fff; padding: 48px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.resume-accent { color: #2DC08D !important; }
+.resume-divider { border-bottom: 2px solid #2DC08D; }
+.skill-chip { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; margin: 0 6px 6px 0; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+</style>
+</head>
+<body>
+<div class="resume-sheet">${sheet.innerHTML}</div>
+</body>
+</html>`;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "{{ builder_data.full_name|slugify }}-resume.html";
+        a.click();
+    }
+</script>
+{% endblock %}
