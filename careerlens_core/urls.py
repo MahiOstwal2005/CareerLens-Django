@@ -10,6 +10,7 @@ from analyzer import api_views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', index, name='home'),
+    path('terms/', RedirectView.as_view(url='/users/terms/', permanent=False)),
     path('users/', include('users.urls')),
     path('analyzer/', include('analyzer.urls')),
     # Top-level REST API routes

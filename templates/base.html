@@ -9,9 +9,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="user-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+    <meta name="theme-url" content="{% url 'toggle_theme' %}">
     <script>
         // Load theme before page finishes rendering to prevent flash
         const savedTheme = localStorage.getItem('careerlens-theme') || 'light';
@@ -27,16 +31,21 @@
             window.dispatchEvent(new Event('themeChanged'));
             
             // Sync with backend if user is authenticated
-            {% if user.is_authenticated %}
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            fetch("{% url 'toggle_theme' %}", {
-                method: "POST",
-                headers: {
-                    "X-CSRFToken": csrfToken,
-                    "Content-Type": "application/json"
-                }
-            }).catch(err => console.error(err));
-            {% endif %}
+            const authMeta = document.querySelector('meta[name="user-authenticated"]');
+            const isAuth = authMeta && authMeta.getAttribute('content') === 'true';
+            const themeUrl = document.querySelector('meta[name="theme-url"]')?.getAttribute('content');
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+            
+            if (isAuth && themeUrl && csrfToken) {
+                fetch(themeUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "Content-Type": "application/json"
+                    }
+                }).catch(err => console.error(err));
+            }
         }
     </script>
 </head>
@@ -175,7 +184,7 @@
                     <li><a href="#" class="text-decoration-none text-muted footer-link">About</a></li>
                     <li><a href="#" class="text-decoration-none text-muted footer-link">Careers</a></li>
                     <li><a href="#" class="text-decoration-none text-muted footer-link">Privacy Policy</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Terms of Service</a></li>
+                    <li><a href="{% url 'terms' %}" class="text-decoration-none text-muted footer-link">Terms of Service</a></li>
                 </ul>
             </div>
         </div>
@@ -191,6 +200,56 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Universal Password Visibility Toggle
+    function initPasswordToggles() {
+        document.querySelectorAll('input[type="password"]').forEach(function(input) {
+            if (input.dataset.passwordToggleInitialized === 'true') return;
+            input.dataset.passwordToggleInitialized = 'true';
+
+            // Create wrapper
+            const wrapper = document.createElement('div');
+            wrapper.className = 'position-relative password-toggle-wrapper';
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            // Add padding so text doesn't clash with icon
+            input.classList.add('pe-5');
+
+            // Toggle button
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn position-absolute end-0 top-50 translate-middle-y text-muted border-0 bg-transparent pe-3 py-0 toggle-password-visibility';
+            btn.setAttribute('tabindex', '-1');
+            btn.setAttribute('aria-label', 'Toggle password visibility');
+            btn.setAttribute('title', 'Show password');
+            btn.style.zIndex = '5';
+            btn.style.boxShadow = 'none';
+            btn.innerHTML = '<i class="bi bi-eye"></i>';
+
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const isPassword = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isPassword ? 'text' : 'password');
+                btn.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+                btn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+                if (isPassword) {
+                    btn.classList.add('text-primary');
+                    btn.classList.remove('text-muted');
+                } else {
+                    btn.classList.add('text-muted');
+                    btn.classList.remove('text-primary');
+                }
+                input.focus();
+            });
+
+            wrapper.appendChild(btn);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initPasswordToggles);
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

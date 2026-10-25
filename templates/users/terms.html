@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4 animate-fade-in">
+    <!-- Top Navigation / Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to Sign Up</span>
+        </a>
+        <button onclick="window.print()" class="btn btn-light btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2 border">
+            <i class="bi bi-printer"></i>
+            <span>Print Terms</span>
+        </button>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <!-- Header Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4 bg-white">
+                <div class="mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill fw-semibold">
+                        <i class="bi bi-shield-check me-1"></i> Legal Agreement
+                    </span>
+                </div>
+                <h1 class="fw-bolder display-6 text-dark mb-2">Terms & Conditions</h1>
+                <p class="text-muted mb-0">
+                    Effective Date: <strong>October 25, 2026</strong> &bull; Version 2.1
+                </p>
+                <hr class="my-4 opacity-50">
+                <p class="lead text-muted small lh-lg mb-0">
+                    Welcome to <strong>CareerLens</strong>. By creating an account, uploading a resume, analyzing a portfolio, or otherwise accessing our website and tools, you agree to be bound by these Terms & Conditions. Please read them thoroughly before proceeding with your registration.
+                </p>
+            </div>
+
+            <!-- Content Body Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="terms-content">
+                    
+                    <!-- Section 1 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">1</span>
+                            Acceptance of Terms
+                        </h4>
+                        <p class="text-muted lh-lg">
+                            These Terms & Conditions constitute a legally binding agreement between you and CareerLens ("we," "our," or "us"). By checking the "I agree to the Terms & Conditions" checkbox on the sign-up page and clicking "Sign Up", you acknowledge that you have read, understood, and agreed to all provisions contained herein. If you do not agree to these terms, you may not create an account or use our platform.
+                        </p>
+                    </section>
+
+                    <!-- Section 2 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">2</span>
+                            Eligibility & Account Security
+                        </h4>
+                        <p class="text-muted lh-lg mb-2">
+                            To register an account on CareerLens, you must:
+                        </p>
+                        <ul class="text-muted lh-lg mb-3">
+                            <li>Be at least 16 years of age or the legal age of digital consent in your jurisdiction.</li>
+                            <li>Provide accurate, current, and complete registration information (username and email address).</li>
+                            <li>Maintain the confidentiality of your login credentials and immediately notify CareerLens of any unauthorized account activity.</li>
+                        </ul>
+                        <p class="text-muted lh-lg">
+                            You are solely responsible for all activities that occur under your account. CareerLens will not be liable for any loss or damage arising from your failure to comply with password security requirements.
+                        </p>
+                    </section>
+
+                    <!-- Section 3 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">3</span>
+                            Description of Services
+                        </h4>
+                        <p class="text-muted lh-lg mb-3">
+                            CareerLens provides an artificial intelligence-driven career optimization suite, including:
+                        </p>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border-0">
+                                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-check text-primary me-2"></i>ATS Resume Scorer</h6>
+                                    <small class="text-muted">Automated applicant tracking system parsing, formatting audit, and keyword gap analysis.</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border-0">
+                                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-globe text-primary me-2"></i>Portfolio Analyzer</h6>
+                                    <small class="text-muted">AI-powered website structure, SEO, visual appeal, and project presentation evaluation.</small>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted lh-lg">
+                            We continuously enhance and update our algorithms. While we strive to deliver industry-leading insights, our analysis reports and recommendations are advisory tools designed to guide you, not guarantees of job placement or hiring outcomes.
+                        </p>
+                    </section>
+
+                    <!-- Section 4 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">4</span>
+                            User Content & Document Privacy
+                        </h4>
+                        <p class="text-muted lh-lg mb-3">
+                            <strong>You retain full ownership of all documents, resumes, and portfolio links you upload or submit to CareerLens.</strong>
+                        </p>
+                        <p class="text-muted lh-lg">
+                            By uploading your resume or submitting text, you grant CareerLens a limited, non-exclusive license solely to process, analyze, and format your document for the purpose of generating your evaluation score and actionable feedback. We do not sell, rent, or publicly distribute your personal documents to recruiters, advertisers, or third-party brokers without your explicit consent.
+                        </p>
+                    </section>
+
+                    <!-- Section 5 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">5</span>
+                            Subscriptions & Payments
+                        </h4>
+                        <p class="text-muted lh-lg">
+                            CareerLens offers both free tier access and premium subscription plans (e.g., Monthly Pro or Annual Elite). All payments processed through our platform utilize secure third-party payment gateways (such as Stripe). Subscription fees are billed in advance on a recurring basis according to your chosen plan. You may cancel your subscription renewal at any time via your Account Dashboard.
+                        </p>
+                    </section>
+
+                    <!-- Section 6 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">6</span>
+                            Prohibited Conduct
+                        </h4>
+                        <p class="text-muted lh-lg mb-2">
+                            When using CareerLens, you agree not to:
+                        </p>
+                        <ul class="text-muted lh-lg">
+                            <li>Upload files containing malicious code, viruses, or harmful payloads.</li>
+                            <li>Attempt to reverse engineer, decompile, or extract the underlying models and source code of the platform.</li>
+                            <li>Use automated bots, scrapers, or excessive requests designed to disrupt service availability or bypass rate limits.</li>
+                            <li>Upload resumes or documents that misrepresent identities or infringe on the privacy or copyrights of third parties.</li>
+                        </ul>
+                    </section>
+
+                    <!-- Section 7 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">7</span>
+                            Account Deletion & Data Retention
+                        </h4>
+                        <p class="text-muted lh-lg">
+                            You may delete your account at any time through your Profile Settings. Upon account deletion, your personal profile data, resume history, and uploaded files are permanently erased from our active databases in accordance with our data retention policies.
+                        </p>
+                    </section>
+
+                    <!-- Section 8 -->
+                    <section class="mb-5">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">8</span>
+                            Limitation of Liability
+                        </h4>
+                        <p class="text-muted lh-lg">
+                            To the fullest extent permitted by applicable law, CareerLens and its developers shall not be liable for any indirect, incidental, consequential, or punitive damages arising from your use of or inability to use the platform, including but not limited to job interview decisions, employment outcomes, or data transmission interruptions.
+                        </p>
+                    </section>
+
+                    <!-- Section 9 -->
+                    <section class="mb-4">
+                        <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-light text-primary rounded-circle p-2 fs-6">9</span>
+                            Contact & Inquiries
+                        </h4>
+                        <p class="text-muted lh-lg mb-0">
+                            If you have questions, comments, or concerns regarding these Terms & Conditions, please contact our support team at:
+                            <br>
+                            <a href="mailto:support@careerlens.com" class="text-primary text-decoration-none fw-semibold">
+                                <i class="bi bi-envelope me-1"></i> support@careerlens.com
+                            </a>
+                        </p>
+                    </section>
+
+                </div>
+
+                <!-- Action Card at bottom -->
+                <div class="mt-5 p-4 rounded-4 bg-light border text-center">
+                    <h5 class="fw-bold mb-2">Ready to optimize your career documents?</h5>
+                    <p class="text-muted small mb-3">By continuing, you confirm your acceptance of these Terms & Conditions.</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{% url 'register' %}" class="btn btn-primary px-4 fw-semibold rounded-pill">
+                            <i class="bi bi-check2-circle me-1"></i> Agree & Sign Up
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-secondary px-4 fw-semibold rounded-pill">
+                            Sign In to Existing Account
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

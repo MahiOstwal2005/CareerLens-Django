@@ -9,8 +9,13 @@
                 <h2 class="fw-bold">Create Account</h2>
                 <p class="text-muted">Join CareerLens to analyze your resume</p>
             </div>
-            <form method="POST">
+            <form method="POST" id="registerForm">
                 {% csrf_token %}
+                {% if form.errors %}
+                <div class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i> Please check and fix the errors highlighted below.
+                </div>
+                {% endif %}
                 {{ form|crispy }}
                 <div class="d-grid mt-4">
                     <button type="submit" class="btn btn-primary btn-lg">Sign Up</button>
@@ -22,4 +27,44 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const termsCheckbox = document.getElementById('id_agree_terms');
+
+    if (form && termsCheckbox) {
+        // Enforce browser validation and custom feedback
+        form.addEventListener('submit', function(e) {
+            if (!termsCheckbox.checked) {
+                e.preventDefault();
+                termsCheckbox.focus();
+                termsCheckbox.classList.add('is-invalid');
+
+                let feedback = document.getElementById('terms-feedback-error');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.id = 'terms-feedback-error';
+                    feedback.className = 'invalid-feedback d-block mt-1 fw-medium';
+                    feedback.innerText = 'You must agree to the Terms & Conditions before signing up.';
+                    const container = termsCheckbox.closest('.form-check') || termsCheckbox.parentNode;
+                    container.appendChild(feedback);
+                } else {
+                    feedback.style.display = 'block';
+                }
+            }
+        });
+
+        termsCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                this.classList.remove('is-invalid');
+                const feedback = document.getElementById('terms-feedback-error');
+                if (feedback) feedback.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -302,3 +302,37 @@ body {
 .feature-mockup:hover {
     transform: translateY(-5px);
 }
+
+/* Password Visibility Toggle */
+.password-toggle-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-toggle-wrapper input.form-control {
+    padding-right: 2.75rem !important;
+}
+
+.password-toggle-wrapper .toggle-password-visibility {
+    cursor: pointer;
+    font-size: 1.15rem;
+    padding: 0 0.75rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.password-toggle-wrapper .toggle-password-visibility:hover {
+    color: var(--primary) !important;
+}
+
+.password-toggle-wrapper .toggle-password-visibility:focus {
+    outline: none;
+    box-shadow: none;
+}
