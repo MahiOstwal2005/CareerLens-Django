@@ -2,8 +2,11 @@
 {% block content %}
 <div class="container my-5">
   <div class="text-center mb-5">
+    <span class="badge rounded-pill px-3 py-2 mb-2 fw-bold" style="background-color: #eef2ff; color: #3b82f6; font-size: 0.8rem; letter-spacing: 0.5px;">
+      ALL VERSIONS • SHORT SUMMARY & COMPLETE QUALITY
+    </span>
     <h1 class="fw-bold display-5">Pricing Plans</h1>
-    <p class="text-muted lead">Choose the perfect plan for your career advancement.</p>
+    <p class="text-muted lead">Quickly compare short plan highlights below — click <strong>"Get Plan"</strong> on any version to view its <strong>Complete Quality & Full Features</strong>.</p>
     
     <!-- Professional Billing Toggle -->
     <style>
@@ -37,7 +40,6 @@
             top: 6px;
             bottom: 6px;
             left: 6px;
-            /* Adjust width dynamically based on button sizes, or just use 50% if equal */
             width: 140px; 
             background-color: white;
             border-radius: 50px;
@@ -45,98 +47,287 @@
             transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
             z-index: 1;
         }
+        .plan-card {
+            border-radius: 18px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1) !important;
+        }
+        .short-includes-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        [data-bs-theme="dark"] .short-includes-box {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .short-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #1e40af;
+            margin: 3px 2px;
+        }
+        [data-bs-theme="dark"] .short-chip {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+        .quality-metric-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            height: 100%;
+        }
+        [data-bs-theme="dark"] .quality-metric-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
     </style>
     
     <div class="billing-toggle-container">
         <div class="billing-slider" id="billingSlider"></div>
-        <button class="billing-btn active" id="btn-monthly">Monthly</button>
-        <button class="billing-btn" id="btn-annual">
+        <button class="billing-btn active" id="btn-monthly" type="button">Monthly</button>
+        <button class="billing-btn" id="btn-annual" type="button">
             Annually <span class="badge rounded-pill ms-2" style="background-color: #10b981; color: white; font-size: 0.75rem;">Save 17%</span>
         </button>
     </div>
   </div>
   
   <div class="row g-4 max-w-5xl mx-auto">
-    <!-- Free Tier -->
+    <!-- ==================== FREE VERSION ==================== -->
     <div class="col-md-4">
-      <div class="card h-100 border-0 shadow-sm text-center p-4" style="border-radius: 16px;">
-        <div class="card-body d-flex flex-column">
-          <h3 class="card-title fw-bold">Free</h3>
-          <p class="card-text text-muted mb-4">Basic resume & portfolio analysis</p>
-          <h2 class="display-4 fw-bold text-primary mb-4">$0<span class="fs-6 text-muted fw-normal">/mo</span></h2>
-          <ul class="list-unstyled text-start mb-auto">
-            <li class="mb-2"><span class="text-success me-2">✓</span> Resume ATS Score</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Portfolio ATS Score</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Basic feedback</li>
-            <li class="mb-2 text-muted"><span class="me-2">✗</span> Detailed report</li>
-            <li class="mb-2 text-muted"><span class="me-2">✗</span> Priority support</li>
-          </ul>
-          {% if tier == 'free' %}
-          <button class="btn btn-secondary mt-4 w-100 rounded-pill py-2 fw-semibold" disabled>Current Plan</button>
-          {% else %}
-          <a href="{% url 'downgrade_to_free' %}" class="btn btn-outline-danger mt-4 w-100 rounded-pill py-2 fw-semibold" onclick="return confirm('Downgrade to Free? You will lose Pro/Premium features.');">Downgrade to Free</a>
-          {% endif %}
+      <div class="card plan-card h-100 border-0 shadow-sm text-center p-4 position-relative">
+        {% if tier == 'free' %}
+        <div class="position-absolute top-0 end-0 mt-3 me-3">
+          <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">Active Plan</span>
         </div>
-      </div>
-    </div>
-    
-    <!-- Pro Tier -->
-    <div class="col-md-4">
-      <div class="card h-100 border-2 border-primary shadow text-center p-4 position-relative" style="border-radius: 16px;">
-        <div class="position-absolute top-0 start-50 translate-middle badge bg-primary rounded-pill py-2 px-3">Recommended</div>
+        {% endif %}
         <div class="card-body d-flex flex-column">
-          <h3 class="card-title fw-bold">Pro</h3>
-          <p class="card-text text-muted mb-4">For serious job seekers</p>
+          <span class="text-uppercase fw-bold text-secondary small mb-1" style="letter-spacing: 1px;">Starter Version</span>
+          <h3 class="card-title fw-bold mb-1">Free</h3>
+          <p class="card-text text-muted small mb-3">Basic resume & portfolio check</p>
           
-          <div id="price-pro-monthly">
-              <h2 class="display-4 fw-bold text-primary mb-4">$9.99<span class="fs-6 text-muted fw-normal">/mo</span></h2>
+          <div id="price-free-monthly">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹0<span class="fs-6 text-muted fw-normal">/mo</span></h2>
+              <p class="text-muted small mb-3">Free forever • Standard quality</p>
           </div>
-          <div id="price-pro-annual" style="display: none;">
-              <h2 class="display-4 fw-bold text-primary mb-1">$99<span class="fs-6 text-muted fw-normal">/yr</span></h2>
-              <p class="text-success small mb-3 fw-bold">You save $20 a year!</p>
-          </div>
-          
-          <ul class="list-unstyled text-start mb-auto">
-            <li class="mb-2"><span class="text-success me-2">✓</span> ATS Score</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Detailed report</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Resume suggestions</li>
-            <li class="mb-2 text-muted"><span class="me-2">✗</span> Personal coaching</li>
-          </ul>
-          {% if tier == 'pro' %}
-          <button class="btn btn-secondary mt-4 w-100 rounded-pill py-2 fw-semibold" disabled>Current Plan</button>
-          {% else %}
-          <a href="{% url 'create_checkout_session' 'pro' %}?cycle=monthly" id="btn-pro" class="btn btn-primary mt-4 w-100 rounded-pill py-2 fw-semibold">Upgrade to Pro</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    
-    <!-- Premium Tier -->
-    <div class="col-md-4">
-      <div class="card h-100 border-0 shadow-sm text-center p-4" style="border-radius: 16px;">
-        <div class="card-body d-flex flex-column">
-          <h3 class="card-title fw-bold">Premium</h3>
-          <p class="card-text text-muted mb-4">All-in-one career suite</p>
-          
-          <div id="price-premium-monthly">
-              <h2 class="display-4 fw-bold text-primary mb-4">$29.99<span class="fs-6 text-muted fw-normal">/mo</span></h2>
-          </div>
-          <div id="price-premium-annual" style="display: none;">
-              <h2 class="display-4 fw-bold text-primary mb-1">$299<span class="fs-6 text-muted fw-normal">/yr</span></h2>
-              <p class="text-success small mb-3 fw-bold">You save $60 a year!</p>
+          <div id="price-free-annual" style="display: none;">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹0<span class="fs-6 text-muted fw-normal">/yr</span></h2>
+              <p class="text-muted small mb-3">Free forever • Standard quality</p>
           </div>
 
-          <ul class="list-unstyled text-start mb-auto">
-            <li class="mb-2"><span class="text-success me-2">✓</span> Everything in Pro</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Personal coaching</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Cover-letter generator</li>
-            <li class="mb-2"><span class="text-success me-2">✓</span> Priority support</li>
-          </ul>
+          <!-- Short Form of Plan Includes -->
+          <div class="short-includes-box text-start mb-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted" style="font-size: 0.72rem; letter-spacing: 0.6px;">Short Includes:</span>
+              <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill" style="font-size: 0.7rem;">Basic Quality</span>
+            </div>
+            <div class="mb-2">
+              <span class="short-chip">✓ 5 Resumes/mo</span>
+              <span class="short-chip">✓ 1 Portfolio</span>
+              <span class="short-chip">✓ ATS Score</span>
+            </div>
+            <ul class="list-unstyled small mb-0">
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Instant ATS & Portfolio Score</li>
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Core Keyword Match Summary</li>
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Basic Actionable Tips</li>
+              <li class="text-muted"><span class="me-1">✗</span> No Deep 27-Point Report / AI Builder</li>
+            </ul>
+          </div>
+
+          <button type="button"
+                  class="btn {% if tier == 'free' %}btn-outline-secondary{% else %}btn-outline-primary{% endif %} mt-4 w-100 rounded-pill py-2 fw-bold"
+                  onclick="openCompleteQualityModal('free')">
+            Get Plan {% if tier == 'free' %}<span class="small fw-normal">(Current)</span>{% endif %} →
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ==================== PRO VERSION ==================== -->
+    <div class="col-md-4">
+      <div class="card plan-card h-100 border-2 border-primary shadow text-center p-4 position-relative">
+        <div class="position-absolute top-0 start-50 translate-middle badge bg-primary rounded-pill py-2 px-3">Recommended</div>
+        {% if tier == 'pro' %}
+        <div class="position-absolute top-0 end-0 mt-3 me-3">
+          <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">Active Plan</span>
+        </div>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <span class="text-uppercase fw-bold text-primary small mb-1" style="letter-spacing: 1px;">Professional Version</span>
+          <h3 class="card-title fw-bold mb-1">Pro</h3>
+          <p class="card-text text-muted small mb-3">For serious job seekers</p>
+          
+          <div id="price-pro-monthly">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹299<span class="fs-6 text-muted fw-normal">/mo</span></h2>
+              <p class="text-muted small mb-3">Billed monthly • High-precision ATS</p>
+          </div>
+          <div id="price-pro-annual" style="display: none;">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹2,999<span class="fs-6 text-muted fw-normal">/yr</span></h2>
+              <p class="text-success small mb-3 fw-bold">You save ₹589 a year!</p>
+          </div>
+          
+          <!-- Short Form of Plan Includes -->
+          <div class="short-includes-box text-start mb-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-primary" style="font-size: 0.72rem; letter-spacing: 0.6px;">Short Includes:</span>
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill" style="font-size: 0.7rem;">Pro HD Quality</span>
+            </div>
+            <div class="mb-2">
+              <span class="short-chip">✓ Unlimited Scans</span>
+              <span class="short-chip">✓ 27-Check Report</span>
+              <span class="short-chip">✓ Skill Gap AI</span>
+            </div>
+            <ul class="list-unstyled small mb-0">
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Unlimited Resume & Portfolio Scans</li>
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Full 27-Point Detailed Report</li>
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Smart Rewrite & Keyword Suggestions</li>
+              <li class="text-muted"><span class="me-1">✗</span> No AI Resume/Portfolio Auto-Builder</li>
+            </ul>
+          </div>
+
+          <button type="button"
+                  class="btn btn-primary mt-4 w-100 rounded-pill py-2 fw-bold shadow-sm"
+                  onclick="openCompleteQualityModal('pro')">
+            Get Plan {% if tier == 'pro' %}<span class="small fw-normal">(Current)</span>{% endif %} →
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ==================== PREMIUM VERSION ==================== -->
+    <div class="col-md-4">
+      <div class="card plan-card h-100 border-0 shadow-sm text-center p-4 position-relative">
+        {% if tier == 'premium' %}
+        <div class="position-absolute top-0 end-0 mt-3 me-3">
+          <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1">Active Plan</span>
+        </div>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <span class="text-uppercase fw-bold small mb-1" style="letter-spacing: 1px; color: #d97706;">Ultimate Version</span>
+          <h3 class="card-title fw-bold mb-1">Premium</h3>
+          <p class="card-text text-muted small mb-3">All-in-one AI career suite</p>
+          
+          <div id="price-premium-monthly">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹999<span class="fs-6 text-muted fw-normal">/mo</span></h2>
+              <p class="text-muted small mb-3">Billed monthly • Ultra AI Suite</p>
+          </div>
+          <div id="price-premium-annual" style="display: none;">
+              <h2 class="display-4 fw-bold text-primary mb-1">₹9,999<span class="fs-6 text-muted fw-normal">/yr</span></h2>
+              <p class="text-success small mb-3 fw-bold">You save ₹1,989 a year!</p>
+          </div>
+
+          <!-- Short Form of Plan Includes -->
+          <div class="short-includes-box text-start mb-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.6px; color: #d97706;">Short Includes:</span>
+              <span class="badge rounded-pill" style="background: #fef3c7; color: #b45309; font-size: 0.7rem;">100% Complete Quality</span>
+            </div>
+            <div class="mb-2">
+              <span class="short-chip">✓ All Pro Features</span>
+              <span class="short-chip">✓ AI Resume Builder</span>
+              <span class="short-chip">✓ AI Portfolio</span>
+            </div>
+            <ul class="list-unstyled small mb-0">
+              <li class="mb-1"><span class="text-success fw-bold me-1">✓</span> Everything in Pro + Unlimited Scans</li>
+              <li class="mb-1 fw-semibold"><span class="text-success fw-bold me-1">✓</span> 1-Click AI Resume Builder (PDF)</li>
+              <li class="mb-1 fw-semibold"><span class="text-success fw-bold me-1">✓</span> 1-Click AI Portfolio Website Builder</li>
+              <li class="mb-0"><span class="text-success fw-bold me-1">✓</span> Priority 24/7 Career Coaching & VIP SLA</li>
+            </ul>
+          </div>
+
+          <button type="button"
+                  class="btn btn-dark mt-4 w-100 rounded-pill py-2 fw-bold shadow-sm"
+                  onclick="openCompleteQualityModal('premium')">
+            Get Plan {% if tier == 'premium' %}<span class="small fw-normal">(Current)</span>{% endif %} →
+          </button>
+
           {% if tier == 'premium' %}
-          <button class="btn btn-secondary mt-4 w-100 rounded-pill py-2 fw-semibold" disabled>Current Plan</button>
-          {% else %}
-          <a href="{% url 'create_checkout_session' 'premium' %}?cycle=monthly" id="btn-premium" class="btn btn-outline-primary mt-4 w-100 rounded-pill py-2 fw-semibold">Upgrade to Premium</a>
+          <div class="d-flex gap-2 mt-2">
+            <a href="{% url 'resume_builder' %}" class="btn btn-sm btn-primary flex-fill rounded-pill fw-bold">Resume Builder</a>
+            <a href="{% url 'portfolio_builder' %}" class="btn btn-sm btn-outline-primary flex-fill rounded-pill fw-bold">Portfolio Builder</a>
+          </div>
           {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== COMPLETE PLAN QUALITY & DETAILS MODAL ==================== -->
+<div class="modal fade" id="completeQualityModal" tabindex="-1" aria-labelledby="completeQualityModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <!-- Dynamic Header -->
+      <div class="modal-header text-white border-0 py-3 px-4" id="cqModalHeader" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
+        <div>
+          <span class="badge bg-white text-dark fw-bold rounded-pill px-3 py-1 mb-1" id="cqBadge" style="font-size: 0.72rem;">COMPLETE PLAN QUALITY</span>
+          <h4 class="modal-title fw-bolder mb-0" id="completeQualityModalLabel">Pro Plan — Complete Quality & Features</h4>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Dynamic Body -->
+      <div class="modal-body p-4">
+        <!-- Top Price & Quality Score Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 rounded-4 mb-4 border" style="background: rgba(59, 130, 246, 0.05);">
+          <div>
+            <div class="small text-muted fw-semibold">Selected Version & Billing Cycle</div>
+            <div class="fs-3 fw-bolder text-primary" id="cqPriceDisplay">₹299 / month</div>
+            <div class="small text-success fw-semibold" id="cqSavingsDisplay">Switch to Annual to save 17%!</div>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted fw-semibold mb-1">Overall Plan Quality Tier</div>
+            <span class="badge bg-success fs-6 px-3 py-2 rounded-pill" id="cqQualityScore">92% Pro HD Quality</span>
+          </div>
+        </div>
+
+        <!-- 4 Core Quality Specifications Grid -->
+        <h6 class="fw-bold text-uppercase text-muted small mb-3" style="letter-spacing: 0.7px;">1. Complete Quality Specifications</h6>
+        <div class="row g-3 mb-4" id="cqSpecsGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Complete Included Features Checklist -->
+        <h6 class="fw-bold text-uppercase text-muted small mb-3" style="letter-spacing: 0.7px;">2. Complete List of What's Included</h6>
+        <div class="row g-2 mb-4" id="cqFullFeaturesList">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Quality Comparison Bar -->
+        <div class="p-3 rounded-4 border bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold text-dark">ATS Parsing & Career Impact Depth</span>
+            <span class="small fw-bold text-primary" id="cqProgressLabel">92 / 100</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 999px;">
+            <div class="progress-bar bg-primary" id="cqProgressBar" role="progressbar" style="width: 92%;"></div>
+          </div>
+          <div class="small text-muted mt-2" id="cqSummaryNote">
+            Includes full 27-point ATS & Hiring Manager diagnostics, OCR fallback for scanned PDFs, and MongoDB cloud history.
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Footer with Checkout / Action Button -->
+      <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between align-items-center">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+          ← Back to Plans
+        </button>
+        <div id="cqActionContainer">
+          <a href="#" id="cqProceedBtn" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+            Continue & Checkout Plan →
+          </a>
         </div>
       </div>
     </div>
@@ -145,59 +336,244 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // New Pill Toggle elements
     const btnMonthly = document.getElementById('btn-monthly');
     const btnAnnual = document.getElementById('btn-annual');
     const slider = document.getElementById('billingSlider');
     
+    const freeMonthly = document.getElementById('price-free-monthly');
+    const freeAnnual = document.getElementById('price-free-annual');
     const proMonthly = document.getElementById('price-pro-monthly');
     const proAnnual = document.getElementById('price-pro-annual');
     const premiumMonthly = document.getElementById('price-premium-monthly');
     const premiumAnnual = document.getElementById('price-premium-annual');
-    const checkoutPro = document.getElementById('btn-pro');
-    const checkoutPremium = document.getElementById('btn-premium');
-    
+
+    let currentCycle = 'monthly';
+    const currentUserTier = "{{ tier }}";
+
     // Initialize slider width
-    slider.style.width = btnMonthly.offsetWidth + 'px';
+    if (slider && btnMonthly) {
+        slider.style.width = btnMonthly.offsetWidth + 'px';
+    }
 
     function setBilling(cycle) {
+        currentCycle = cycle;
         if (cycle === 'annual') {
-            // Slide to annual
             slider.style.width = btnAnnual.offsetWidth + 'px';
             slider.style.transform = `translateX(${btnMonthly.offsetWidth}px)`;
             
             btnMonthly.classList.remove('active');
             btnAnnual.classList.add('active');
             
-            // Show Annual Prices
+            freeMonthly.style.display = 'none';
             proMonthly.style.display = 'none';
             premiumMonthly.style.display = 'none';
+            freeAnnual.style.display = 'block';
             proAnnual.style.display = 'block';
             premiumAnnual.style.display = 'block';
-            
-            if(checkoutPro) checkoutPro.href = "{% url 'create_checkout_session' 'pro' %}?cycle=annual";
-            if(checkoutPremium) checkoutPremium.href = "{% url 'create_checkout_session' 'premium' %}?cycle=annual";
         } else {
-            // Slide to monthly
             slider.style.width = btnMonthly.offsetWidth + 'px';
             slider.style.transform = `translateX(0px)`;
             
             btnAnnual.classList.remove('active');
             btnMonthly.classList.add('active');
             
-            // Show Monthly Prices
+            freeMonthly.style.display = 'block';
             proMonthly.style.display = 'block';
             premiumMonthly.style.display = 'block';
+            freeAnnual.style.display = 'none';
             proAnnual.style.display = 'none';
             premiumAnnual.style.display = 'none';
-            
-            if(checkoutPro) checkoutPro.href = "{% url 'create_checkout_session' 'pro' %}?cycle=monthly";
-            if(checkoutPremium) checkoutPremium.href = "{% url 'create_checkout_session' 'premium' %}?cycle=monthly";
         }
     }
 
     btnMonthly.addEventListener('click', () => setBilling('monthly'));
     btnAnnual.addEventListener('click', () => setBilling('annual'));
+
+    // Complete Quality Data for All Versions (Free, Pro, Premium)
+    const PLAN_COMPLETE_QUALITY = {
+        free: {
+            title: "Free Plan — Complete Quality & Included Features",
+            badge: "STARTER VERSION • STANDARD QUALITY",
+            headerBg: "linear-gradient(135deg, #475569 0%, #1e293b 100%)",
+            monthlyPrice: "₹0 / month",
+            annualPrice: "₹0 / year",
+            monthlySavings: "Free forever — Upgrade anytime for unlimited scans & deep reports",
+            annualSavings: "Free forever — Upgrade anytime for unlimited scans & deep reports",
+            qualityBadge: "60% Basic Quality",
+            progress: 60,
+            summaryNote: "Best for a quick initial ATS score check on up to 5 resumes per month and 1 portfolio scan.",
+            specs: [
+                { label: "Resume Scan Quota", value: "5 Scans / Month", detail: "Resets every calendar month" },
+                { label: "Portfolio URL / HTML Quota", value: "1 Lifetime Scan", detail: "Basic URL & HTML extraction" },
+                { label: "ATS Parsing Engine", value: "Standard Parser", detail: "PDF, DOCX, TXT, HTML text extraction" },
+                { label: "Report Depth & Quality", value: "Summary Score Only", detail: "Overall score + basic matched/missing keywords" }
+            ],
+            features: [
+                { included: true, text: "Overall Resume ATS Compatibility Score (0–100%)" },
+                { included: true, text: "Overall Portfolio Website / HTML Score" },
+                { included: true, text: "Top Matched & Missing Keyword Detection" },
+                { included: true, text: "Basic Actionable Feedback Bullet Points" },
+                { included: true, text: "Interactive Dashboard Score History Chart" },
+                { included: false, text: "Full 27-Point Comprehensive ATS & Recruiter Report" },
+                { included: false, text: "Section-by-Section Impact & Credibility Audit" },
+                { included: false, text: "Unlimited Resume & Portfolio Scans" },
+                { included: false, text: "1-Click AI Resume Builder (from CareerLens Profile)" },
+                { included: false, text: "1-Click AI Portfolio Website Generator" }
+            ],
+            checkoutUrlMonthly: "{% url 'downgrade_to_free' %}",
+            checkoutUrlAnnual: "{% url 'downgrade_to_free' %}",
+            ctaText: "Switch to Free Plan"
+        },
+        pro: {
+            title: "Pro Plan — Complete Quality & Included Features",
+            badge: "RECOMMENDED VERSION • PRO HD QUALITY",
+            headerBg: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
+            monthlyPrice: "₹299 / month",
+            annualPrice: "₹2,999 / year",
+            monthlySavings: "Tip: Switch to Annually on the pricing toggle to save ₹589/year (17% OFF)!",
+            annualSavings: "🎉 Annual Discount Applied: You save ₹589 per year!",
+            qualityBadge: "92% Pro HD Quality",
+            progress: 92,
+            summaryNote: "Designed for active job seekers who need unlimited scans and the complete 27-point ATS & Hiring Manager breakdown.",
+            specs: [
+                { label: "Resume Scan Quota", value: "Unlimited Scans", detail: "Scan & iterate as many times as needed" },
+                { label: "Portfolio URL / HTML Quota", value: "Unlimited Scans", detail: "Live portfolio URL + HTML file analysis" },
+                { label: "ATS Parsing Engine", value: "Pro HD + OCR Fallback", detail: "Handles print-to-PDF & rasterized resumes" },
+                { label: "Report Depth & Quality", value: "Full 27-Point Report", detail: "7 categories: ATS, Content, Tailoring, Red Flags & more" }
+            ],
+            features: [
+                { included: true, text: "Unlimited Resume Scans (PDF, DOCX, TXT)" },
+                { included: true, text: "Unlimited Portfolio URL & HTML Scans" },
+                { included: true, text: "Complete 27-Point ATS & Recruiter Diagnostic Report" },
+                { included: true, text: "Hard Skills & Soft Skills Gap Matrix" },
+                { included: true, text: "Quantified Impact & Action Verb Recommendations" },
+                { included: true, text: "Recruiter Red Flag, Employment Gap & Bias Detection" },
+                { included: true, text: "Intelligent OCR Fallback for Scanned / Print-to-PDF Files" },
+                { included: true, text: "Full Cloud History & Score Progression Analytics" },
+                { included: false, text: "1-Click AI Resume Builder (from Profile)" },
+                { included: false, text: "1-Click AI Portfolio Website Builder (from Profile)" }
+            ],
+            checkoutUrlMonthly: "{% url 'create_checkout_session' 'pro' %}?cycle=monthly",
+            checkoutUrlAnnual: "{% url 'create_checkout_session' 'pro' %}?cycle=annual",
+            ctaText: "Proceed to Pro Checkout"
+        },
+        premium: {
+            title: "Premium Plan — Complete Quality & Included Features",
+            badge: "ULTIMATE VERSION • 100% COMPLETE QUALITY",
+            headerBg: "linear-gradient(135deg, #0f172a 0%, #065f46 100%)",
+            monthlyPrice: "₹999 / month",
+            annualPrice: "₹9,999 / year",
+            monthlySavings: "Tip: Switch to Annually on the pricing toggle to save ₹1,989/year (17% OFF)!",
+            annualSavings: "🎉 Annual Discount Applied: You save ₹1,989 per year!",
+            qualityBadge: "100% Complete Quality",
+            progress: 100,
+            summaryNote: "Our highest quality tier: combines Unlimited 27-Point Diagnostics with AI Resume & Portfolio Builders and Priority Support.",
+            specs: [
+                { label: "Resume & Portfolio Quota", value: "Unlimited Everything", detail: "Unrestricted scans, audits & exports" },
+                { label: "AI Resume Builder", value: "Included (Full Access)", detail: "Auto-builds ATS-ready resume from your profile" },
+                { label: "AI Portfolio Builder", value: "Included (Full Access)", detail: "Generates responsive portfolio site from profile" },
+                { label: "Support & Coaching SLA", value: "24/7 Priority VIP", detail: "Dedicated career coaching & priority review" }
+            ],
+            features: [
+                { included: true, text: "Everything in Pro Plan (Unlimited Resume & Portfolio Scans)" },
+                { included: true, text: "Complete 27-Point ATS & Hiring Manager Deep Report" },
+                { included: true, text: "✨ AI Resume Builder — Generate ATS-Optimized Resume from Profile" },
+                { included: true, text: "✨ AI Portfolio Builder — Generate Live Portfolio Website from Profile" },
+                { included: true, text: "Custom Project Showcase & GitHub/LinkedIn Sync in Builders" },
+                { included: true, text: "Executive Peer Benchmarking & Leadership Signal Audit" },
+                { included: true, text: "High-Resolution PDF Export & Clean HTML Portfolio Download" },
+                { included: true, text: "Priority 24/7 Career Support & Fast-Track Processing" }
+            ],
+            checkoutUrlMonthly: "{% url 'create_checkout_session' 'premium' %}?cycle=monthly",
+            checkoutUrlAnnual: "{% url 'create_checkout_session' 'premium' %}?cycle=annual",
+            ctaText: "Proceed to Premium Checkout"
+        }
+    };
+
+    window.openCompleteQualityModal = function(planKey) {
+        const data = PLAN_COMPLETE_QUALITY[planKey];
+        if (!data) return;
+
+        document.getElementById('cqModalHeader').style.background = data.headerBg;
+        document.getElementById('cqBadge').textContent = data.badge;
+        document.getElementById('completeQualityModalLabel').textContent = data.title;
+
+        const priceText = currentCycle === 'annual' ? data.annualPrice : data.monthlyPrice;
+        const savingsText = currentCycle === 'annual' ? data.annualSavings : data.monthlySavings;
+        document.getElementById('cqPriceDisplay').textContent = priceText;
+        document.getElementById('cqSavingsDisplay').textContent = savingsText;
+        document.getElementById('cqQualityScore').textContent = data.qualityBadge;
+
+        // Render 4 Quality Specs
+        const specsGrid = document.getElementById('cqSpecsGrid');
+        specsGrid.innerHTML = data.specs.map(spec => `
+            <div class="col-sm-6">
+                <div class="quality-metric-card">
+                    <div class="text-muted small fw-semibold">${spec.label}</div>
+                    <div class="fw-bolder text-dark fs-6 mt-1">${spec.value}</div>
+                    <div class="text-secondary" style="font-size: 0.76rem;">${spec.detail}</div>
+                </div>
+            </div>
+        `).join('');
+
+        // Render Complete Features List
+        const featuresList = document.getElementById('cqFullFeaturesList');
+        featuresList.innerHTML = data.features.map(item => `
+            <div class="col-md-6">
+                <div class="d-flex align-items-start gap-2 p-2 rounded-3 ${item.included ? '' : 'opacity-50'}">
+                    <span class="badge rounded-circle p-1 ${item.included ? 'bg-success text-white' : 'bg-secondary text-white'}" style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;">
+                        ${item.included ? '✓' : '✗'}
+                    </span>
+                    <span class="small ${item.included ? 'fw-semibold text-dark' : 'text-muted text-decoration-line-through'}">${item.text}</span>
+                </div>
+            </div>
+        `).join('');
+
+        // Progress Bar
+        document.getElementById('cqProgressLabel').textContent = `${data.progress} / 100 Quality Score`;
+        document.getElementById('cqProgressBar').style.width = `${data.progress}%`;
+        document.getElementById('cqSummaryNote').textContent = data.summaryNote;
+
+        // Action Button
+        const actionContainer = document.getElementById('cqActionContainer');
+        const targetUrl = currentCycle === 'annual' ? data.checkoutUrlAnnual : data.checkoutUrlMonthly;
+
+        if (currentUserTier === planKey) {
+            if (planKey === 'free') {
+                actionContainer.innerHTML = `
+                    <button type="button" class="btn btn-secondary rounded-pill px-4 py-2 fw-bold" disabled>
+                        ✓ Your Current Active Plan
+                    </button>
+                `;
+            } else {
+                actionContainer.innerHTML = `
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="btn btn-outline-success rounded-pill px-3 py-2 fw-bold disabled">✓ Current Plan</span>
+                        <a href="${targetUrl}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                            Renew / Switch Cycle (${priceText}) →
+                        </a>
+                    </div>
+                `;
+            }
+        } else if (planKey === 'free') {
+            actionContainer.innerHTML = `
+                <a href="${targetUrl}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-bold"
+                   onclick="return confirm('Downgrade to Free Plan? You will lose Pro/Premium features.');">
+                    Confirm Downgrade to Free →
+                </a>
+            `;
+        } else {
+            actionContainer.innerHTML = `
+                <a href="${targetUrl}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                    ${data.ctaText} (${priceText}) →
+                </a>
+            `;
+        }
+
+        const modalEl = document.getElementById('completeQualityModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    };
 });
 </script>
 {% endblock %}

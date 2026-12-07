@@ -4,14 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerLens - AI Resume Analyzer</title>
+    <title>CareerLens - AI Resume & Portfolio Analyzer</title>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link href="{% static 'css/style.css' %}?v=4" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="user-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+    <meta name="theme-url" content="{% url 'toggle_theme' %}">
     <script>
         // Load theme before page finishes rendering to prevent flash
         const savedTheme = localStorage.getItem('careerlens-theme') || 'light';
@@ -27,16 +31,21 @@
             window.dispatchEvent(new Event('themeChanged'));
             
             // Sync with backend if user is authenticated
-            {% if user.is_authenticated %}
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            fetch("{% url 'toggle_theme' %}", {
-                method: "POST",
-                headers: {
-                    "X-CSRFToken": csrfToken,
-                    "Content-Type": "application/json"
-                }
-            }).catch(err => console.error(err));
-            {% endif %}
+            const authMeta = document.querySelector('meta[name="user-authenticated"]');
+            const isAuth = authMeta && authMeta.getAttribute('content') === 'true';
+            const themeUrl = document.querySelector('meta[name="theme-url"]')?.getAttribute('content');
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+            
+            if (isAuth && themeUrl && csrfToken) {
+                fetch(themeUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "Content-Type": "application/json"
+                    }
+                }).catch(err => console.error(err));
+            }
         }
     </script>
 </head>
@@ -58,22 +67,55 @@
             <ul class="navbar-nav me-auto ps-lg-4">
                 <!-- Removed dummy links for a cleaner look -->
             </ul>
-            <ul class="navbar-nav ms-auto align-items-center">
-    <li class="nav-item">
-        <a class="nav-link fw-semibold px-3" href="{% url 'dashboard' %}">Dashboard</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link fw-semibold px-3" href="{% url 'history' %}">History</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link fw-semibold px-3" href="{% url 'pricing' %}">Pricing</a>
-    </li>
-    <li class="nav-item">
-        <a class="btn btn-outline-primary fw-bold mx-2" href="{% url 'upload_resume' %}">Upload Resume</a>
-    </li>
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold px-3 {% if request.resolver_match.url_name == 'dashboard' %}active-nav{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold px-3 {% if request.resolver_match.url_name == 'history' %}active-nav{% endif %}" href="{% url 'history' %}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold px-3 {% if request.resolver_match.url_name == 'pricing' %}active-nav{% endif %}" href="{% url 'pricing' %}">Pricing</a>
+                </li>
+                <li class="nav-item dropdown mx-2">
+                    <div class="btn-group nav-upload-group">
+                        <a class="btn btn-outline-primary fw-bold d-flex align-items-center gap-2 ps-3 pe-2 py-2" href="{% url 'upload_resume' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Upload Resume / Portfolio</span>
+                        </a>
+                        <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split px-2 py-2" data-bs-toggle="dropdown" aria-expanded="false" title="Choose document type">
+                            <span class="visually-hidden">Toggle Upload Options</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2" style="min-width: 240px;">
+                            <li>
+                                <a class="dropdown-item rounded-3 py-2 px-3 d-flex align-items-center gap-3" href="{% url 'upload_resume' %}?type=resume">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-2 d-flex align-items-center justify-content-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2v9.255S12 12 8 12s-5 1.755-5 1.755V2a1 1 0 0 1 1-1h5.5v2z"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small text-dark">Upload Resume</div>
+                                        <small class="text-muted" style="font-size: 0.75rem;">PDF, DOCX, TXT analysis</small>
+                                    </div>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1 opacity-50"></li>
+                            <li>
+                                <a class="dropdown-item rounded-3 py-2 px-3 d-flex align-items-center gap-3" href="{% url 'upload_resume' %}?type=portfolio">
+                                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-2 d-flex align-items-center justify-content-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small text-dark">Analyze Portfolio</div>
+                                        <small class="text-muted" style="font-size: 0.75rem;">Website URL or HTML file</small>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
                 {% if user.is_authenticated %}
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold px-3 text-dark" href="{% url 'profile' %}">Profile</a>
+                    <a class="nav-link fw-semibold px-3 {% if request.resolver_match.url_name == 'profile' %}active-nav{% endif %}" href="{% url 'profile' %}">Profile</a>
                 </li>
                 <li class="nav-item">
                     <form method="POST" action="{% url 'logout' %}" class="d-inline">
@@ -81,10 +123,10 @@
                         <button type="submit" class="btn nav-link text-danger fw-semibold border-0 bg-transparent px-3">Logout</button>
                     </form>
                 </li>
-{% else %}
-    <li class="nav-item"><a class="nav-link fw-bold px-4" href="{% url 'login' %}">Sign In</a></li>
-    <li class="nav-item"><a class="btn btn-primary fw-bold px-4 py-2 ms-2 rounded-pill shadow-sm" href="{% url 'register' %}">Get Started</a></li>
-{% endif %}
+                {% else %}
+                <li class="nav-item"><a class="nav-link fw-bold px-4" href="{% url 'login' %}">Sign In</a></li>
+                <li class="nav-item"><a class="btn btn-primary fw-bold px-4 py-2 ms-2 rounded-pill shadow-sm" href="{% url 'register' %}">Get Started</a></li>
+                {% endif %}
             </ul>
         </div>
     </div>
@@ -111,22 +153,20 @@
             <div class="col-6 col-md-3">
                 <h6 class="fw-bold mb-4 text-dark">Tools & Features</h6>
                 <ul class="list-unstyled text-muted small lh-lg">
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Create Resume</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">AI Resume Builder</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">ATS Resume Checker</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">One-click Resume Tailor</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Cover Letter Generator</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">AI Job Board</a></li>
+                    <li><a href="{% url 'upload_resume' %}?type=resume" class="text-decoration-none text-muted footer-link">ATS Resume Checker</a></li>
+                    <li><a href="{% url 'upload_resume' %}?type=portfolio" class="text-decoration-none text-muted footer-link">AI Portfolio Analyzer</a></li>
+                    <li><a href="{% url 'dashboard' %}" class="text-decoration-none text-muted footer-link">Interactive Dashboard</a></li>
+                    <li><a href="{% url 'history' %}" class="text-decoration-none text-muted footer-link">Document History</a></li>
+                    <li><a href="{% url 'pricing' %}" class="text-decoration-none text-muted footer-link">Plans & Pricing</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-3">
-                <h6 class="fw-bold mb-4 text-dark">Resume & Cover Letters</h6>
+                <h6 class="fw-bold mb-4 text-dark">Resume & Portfolio</h6>
                 <ul class="list-unstyled text-muted small lh-lg">
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Resume Examples</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Resume Templates</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Resume Skills</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Cover Letter Examples</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Cover Letter Templates</a></li>
+                    <li><a href="{% url 'upload_resume' %}?type=resume" class="text-decoration-none text-muted footer-link">Resume Keyword Match</a></li>
+                    <li><a href="{% url 'upload_resume' %}?type=portfolio" class="text-decoration-none text-muted footer-link">Portfolio URL Scanner</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted footer-link">Resume Skills Guide</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted footer-link">Portfolio Best Practices</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-3">
@@ -144,7 +184,7 @@
                     <li><a href="#" class="text-decoration-none text-muted footer-link">About</a></li>
                     <li><a href="#" class="text-decoration-none text-muted footer-link">Careers</a></li>
                     <li><a href="#" class="text-decoration-none text-muted footer-link">Privacy Policy</a></li>
-                    <li><a href="#" class="text-decoration-none text-muted footer-link">Terms of Service</a></li>
+                    <li><a href="{% url 'terms' %}" class="text-decoration-none text-muted footer-link">Terms of Service</a></li>
                 </ul>
             </div>
         </div>
@@ -160,6 +200,56 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Universal Password Visibility Toggle
+    function initPasswordToggles() {
+        document.querySelectorAll('input[type="password"]').forEach(function(input) {
+            if (input.dataset.passwordToggleInitialized === 'true') return;
+            input.dataset.passwordToggleInitialized = 'true';
+
+            // Create wrapper
+            const wrapper = document.createElement('div');
+            wrapper.className = 'position-relative password-toggle-wrapper';
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            // Add padding so text doesn't clash with icon
+            input.classList.add('pe-5');
+
+            // Toggle button
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn position-absolute end-0 top-50 translate-middle-y text-muted border-0 bg-transparent pe-3 py-0 toggle-password-visibility';
+            btn.setAttribute('tabindex', '-1');
+            btn.setAttribute('aria-label', 'Toggle password visibility');
+            btn.setAttribute('title', 'Show password');
+            btn.style.zIndex = '5';
+            btn.style.boxShadow = 'none';
+            btn.innerHTML = '<i class="bi bi-eye"></i>';
+
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const isPassword = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isPassword ? 'text' : 'password');
+                btn.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+                btn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+                if (isPassword) {
+                    btn.classList.add('text-primary');
+                    btn.classList.remove('text-muted');
+                } else {
+                    btn.classList.add('text-muted');
+                    btn.classList.remove('text-primary');
+                }
+                input.focus();
+            });
+
+            wrapper.appendChild(btn);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initPasswordToggles);
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

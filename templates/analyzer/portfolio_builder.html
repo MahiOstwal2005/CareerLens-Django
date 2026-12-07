@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .portfolio-preview-wrapper {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+
+    .pf-theme-dark {
+        background: #0f172a;
+        color: #f8fafc;
+    }
+    .pf-theme-dark .pf-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        color: #f8fafc;
+    }
+    .pf-theme-dark .pf-muted {
+        color: #94a3b8 !important;
+    }
+    .pf-theme-dark .pf-accent {
+        color: #34d399;
+    }
+    .pf-theme-dark .pf-badge {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .pf-theme-emerald {
+        background: linear-gradient(150deg, #f0fdf4 0%, #ffffff 50%, #ecfeff 100%);
+        color: #0f172a;
+    }
+    .pf-theme-emerald .pf-card {
+        background: #ffffff;
+        border: 1px solid #d1fae5;
+        color: #0f172a;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.06);
+    }
+    .pf-theme-emerald .pf-muted {
+        color: #64748b !important;
+    }
+    .pf-theme-emerald .pf-accent {
+        color: #059669;
+    }
+    .pf-theme-emerald .pf-badge {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .pf-theme-indigo {
+        background: linear-gradient(150deg, #1e1b4b 0%, #0f172a 100%);
+        color: #f8fafc;
+    }
+    .pf-theme-indigo .pf-card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+    }
+    .pf-theme-indigo .pf-muted {
+        color: #cbd5e1 !important;
+    }
+    .pf-theme-indigo .pf-accent {
+        color: #818cf8;
+    }
+    .pf-theme-indigo .pf-badge {
+        background: rgba(129, 140, 248, 0.18);
+        color: #a5b4fc;
+        border: 1px solid rgba(129, 140, 248, 0.4);
+    }
+
+    .pf-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        margin: 4px;
+    }
+</style>
+
+<div class="container my-4 animate-fade-in">
+    <!-- Top Header Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill px-3 py-1 fw-bold" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+                    ★ PREMIUM FEATURE
+                </span>
+                <span class="text-muted small fw-semibold">Auto-Generated from Your Profile</span>
+            </div>
+            <h2 class="fw-bolder mb-0 text-dark">AI Portfolio Builder</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'resume_builder' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold d-flex align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2v9.255S12 12 8 12s-5 1.755-5 1.755V2a1 1 0 0 1 1-1h5.5v2z"/></svg>
+                Switch to Resume Builder
+            </a>
+            <a href="{% url 'profile' %}" class="btn btn-light border rounded-pill px-4 fw-semibold">
+                Back to Profile
+            </a>
+        </div>
+    </div>
+
+    {% if tier != 'premium' %}
+    <!-- PREMIUM GATE CARD FOR FREE / PRO USERS -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden my-4">
+        <div class="card-body p-4 p-md-5 text-center" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 55%, #fffbeb 100%);">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 72px; height: 72px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/>
+                    <path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/>
+                </svg>
+            </div>
+            <h3 class="fw-bolder mb-2 text-dark">Unlock 1-Click AI Portfolio Builder</h3>
+            <p class="text-muted max-w-700 mx-auto mb-4">
+                The <strong>AI Portfolio Builder</strong> is an exclusive <strong>CareerLens Premium</strong> feature. It automatically generates a responsive personal portfolio website using your profile details (<strong>{{ builder_data.full_name }}</strong>, <strong>{{ builder_data.college }}</strong>, <strong>{{ builder_data.program }}</strong>, and your skills) ready to publish or download!
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{% url 'create_checkout_session' 'premium' %}?cycle=monthly" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow">
+                    Upgrade to Premium (₹999/mo)
+                </a>
+                <a href="{% url 'pricing' %}" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-bold">
+                    Compare Plans
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- FULL INTERACTIVE PREMIUM PORTFOLIO BUILDER -->
+    <div class="row g-4">
+        <!-- LEFT PANEL: Profile Source, Project Manager & Portfolio Theme Controls -->
+        <div class="col-lg-4">
+            <!-- 1. MANAGE YOUR PROJECTS CARD (ADD / REMOVE USER PROJECTS) -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-dark">🚀 Your Projects</h5>
+                        <span class="badge bg-primary rounded-pill">{{ builder_data.projects|length }} Added</span>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Add or remove your own real projects for your Portfolio & Resume (no auto-generated AI projects):
+                    </p>
+
+                    <!-- Existing User Projects List with Remove Button -->
+                    {% if builder_data.projects %}
+                    <div class="mb-3">
+                        {% for proj in builder_data.projects %}
+                        <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 bg-light border">
+                            <div class="me-2 text-truncate">
+                                <div class="fw-bold small text-dark text-truncate">{{ proj.title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ proj.tech_stack }}</div>
+                            </div>
+                            <form method="POST" action="{% url 'portfolio_builder' %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="builder_action" value="remove_project">
+                                <input type="hidden" name="proj_index" value="{{ forloop.counter0 }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold" title="Remove Project">
+                                    ✕ Remove
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light border small text-muted py-2 px-3 mb-3">
+                        No projects added yet. Add your first project below!
+                    </div>
+                    {% endif %}
+
+                    <!-- Add New Project Form -->
+                    <form method="POST" action="{% url 'portfolio_builder' %}" class="border-top pt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="builder_action" value="add_project">
+                        <h6 class="fw-bold small text-primary mb-2">+ Add New Project</h6>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Project Title *</label>
+                            <input type="text" name="proj_title" class="form-control form-control-sm" placeholder="e.g. CareerLens AI Analyzer" required>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Your Role</label>
+                                <input type="text" name="proj_role" class="form-control form-control-sm" placeholder="e.g. Full-Stack Dev">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Tech Stack</label>
+                                <input type="text" name="proj_tech" class="form-control form-control-sm" placeholder="Python, Django, React">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">GitHub / Live URL (Optional)</label>
+                            <input type="url" name="proj_url" class="form-control form-control-sm" placeholder="https://github.com/username/project">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">Project Details / Bullet Points (1 per line)</label>
+                            <textarea name="proj_desc" rows="3" class="form-control form-control-sm" placeholder="Built REST API and authentication flow&#10;Designed responsive dashboard with Chart.js"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold py-2 rounded-pill">
+                            + Add Project to Portfolio
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. PROFILE CUSTOMIZER CARD -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Portfolio Customizer</h5>
+                        <a href="{% url 'edit_profile' %}" class="small text-primary fw-semibold text-decoration-none">Edit Profile ↗</a>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Built automatically from your CareerLens Profile details:
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted mb-1">Portfolio Theme</label>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-primary active" onclick="setPortfolioTheme('pf-theme-dark', this)">Cyber Dark</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="setPortfolioTheme('pf-theme-emerald', this)">Emerald</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="setPortfolioTheme('pf-theme-indigo', this)">Midnight</button>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{% url 'portfolio_builder' %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Display Name</label>
+                            <input type="text" name="full_name" class="form-control form-control-sm" value="{{ builder_data.full_name }}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Hero Tagline / Role</label>
+                            <input type="text" name="headline" class="form-control form-control-sm" value="{{ builder_data.headline }}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">College / University</label>
+                            <input type="text" name="college" class="form-control form-control-sm" value="{{ builder_data.college }}">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-semibold mb-1">Program</label>
+                                <input type="text" name="program" class="form-control form-control-sm" value="{{ builder_data.program }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Semester</label>
+                                <input type="text" name="semester" class="form-control form-control-sm" value="{{ builder_data.semester }}">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Skills</label>
+                            <textarea name="skills" rows="2" class="form-control form-control-sm">{{ builder_data.skills_raw }}</textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Areas of Interest</label>
+                            <input type="text" name="areas_of_interest" class="form-control form-control-sm" value="{{ builder_data.interests_raw }}">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">GitHub URL</label>
+                                <input type="url" name="github_url" class="form-control form-control-sm" placeholder="https://github.com/..." value="{{ builder_data.github_url }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">LinkedIn URL</label>
+                                <input type="url" name="linkedin_url" class="form-control form-control-sm" placeholder="https://linkedin.com/in/..." value="{{ builder_data.linkedin_url }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">About Me Bio</label>
+                            <textarea name="summary" rows="3" class="form-control form-control-sm">{{ builder_data.summary }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-outline-primary fw-bold py-2 rounded-pill">
+                                Apply Profile Updates
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Live Portfolio Website Preview + Export -->
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-4 shadow-sm mb-3 border">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-danger d-inline-block" style="width: 10px; height: 10px;"></span>
+                    <span class="rounded-circle bg-warning d-inline-block" style="width: 10px; height: 10px;"></span>
+                    <span class="rounded-circle bg-success d-inline-block" style="width: 10px; height: 10px;"></span>
+                    <span class="small text-muted fw-semibold ms-2">https://{{ builder_data.full_name|slugify }}.portfolio.dev</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="openPortfolioNewTab()" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                        Open Fullscreen ↗
+                    </button>
+                    <button type="button" onclick="downloadPortfolioHTML()" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
+                        Download Portfolio HTML
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIVE PORTFOLIO CANVAS -->
+            <div id="portfolioCanvas" class="portfolio-preview-wrapper pf-theme-dark p-4 p-md-5 shadow-lg" contenteditable="true" spellcheck="false">
+                <!-- Portfolio Hero -->
+                <div class="text-center py-4 mb-4">
+                    <span class="pf-badge mb-3">🎓 {{ builder_data.college }} • Semester {{ builder_data.semester }}</span>
+                    <h1 class="display-5 fw-bolder mb-2">Hi, I'm <span class="pf-accent">{{ builder_data.full_name }}</span></h1>
+                    <h5 class="pf-muted fw-semibold mb-3">{{ builder_data.headline }}</h5>
+                    <p class="pf-muted mx-auto mb-4" style="max-width: 620px; line-height: 1.65;">
+                        {{ builder_data.summary }}
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="mailto:{{ builder_data.email }}" class="btn btn-primary rounded-pill px-4 fw-bold">Contact Me</a>
+                        {% if builder_data.github_url %}
+                        <a href="{{ builder_data.github_url }}" target="_blank" class="btn btn-outline-light rounded-pill px-4 fw-bold">💻 GitHub</a>
+                        {% endif %}
+                        {% if builder_data.linkedin_url %}
+                        <a href="{{ builder_data.linkedin_url }}" target="_blank" class="btn btn-outline-light rounded-pill px-4 fw-bold">🔗 LinkedIn</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Skills & Interests Showcase -->
+                <div class="pf-card rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3 pf-accent">⚡ Technical Stack & Skills</h5>
+                    <div class="mb-3">
+                        {% for skill in builder_data.skills %}
+                        <span class="pf-badge">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="small pf-muted mt-2">
+                        <strong>Core Interests:</strong> {{ builder_data.interests_raw }}
+                    </div>
+                </div>
+
+                <!-- Featured Projects Grid -->
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3 pf-accent">🚀 Featured Projects</h5>
+                    {% if builder_data.projects %}
+                    <div class="row g-3">
+                        {% for proj in builder_data.projects %}
+                        <div class="col-md-6">
+                            <div class="pf-card rounded-4 p-4 h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="fw-bold mb-0">{{ proj.title }}</h6>
+                                    <span class="badge bg-primary bg-opacity-25 text-primary">{{ proj.role }}</span>
+                                </div>
+                                <p class="small pf-accent fw-semibold mb-2">{{ proj.tech_stack }}</p>
+                                <ul class="small pf-muted ps-3 mb-2 mt-auto">
+                                    {% for bullet in proj.highlights %}
+                                    <li class="mb-1">{{ bullet }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% if proj.project_url %}
+                                <div class="mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                    <a href="{{ proj.project_url }}" target="_blank" class="small fw-bold pf-accent text-decoration-none">
+                                        🔗 View Project / Repository ↗
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="pf-card rounded-4 p-4 text-center pf-muted no-export">
+                        <p class="mb-1 fw-semibold">No projects added yet.</p>
+                        <p class="small mb-0">Use the <strong>+ Add New Project</strong> form on the left panel to add your projects to this portfolio.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Education & Experience -->
+                <div class="pf-card rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3 pf-accent">🎓 Education & Academic Journey</h5>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h6 class="fw-bold mb-1">{{ builder_data.program }}</h6>
+                            <p class="pf-muted small mb-0">{{ builder_data.college }}</p>
+                        </div>
+                        <span class="pf-badge">Semester {{ builder_data.semester }}</span>
+                    </div>
+                </div>
+
+                <!-- Footer Contact -->
+                <div class="text-center pt-3 border-top border-secondary border-opacity-25 small pf-muted">
+                    <p class="mb-1">📫 {{ builder_data.email }} • {{ builder_data.location }}</p>
+                    <p class="mb-0">© 2026 {{ builder_data.full_name }} — Built with CareerLens AI Portfolio Builder</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function setPortfolioTheme(themeClass, btn) {
+        const canvas = document.getElementById('portfolioCanvas');
+        if (!canvas) return;
+        canvas.classList.remove('pf-theme-dark', 'pf-theme-emerald', 'pf-theme-indigo');
+        canvas.classList.add(themeClass);
+        btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function getStandalonePortfolioHTML() {
+        const canvas = document.getElementById('portfolioCanvas');
+        const currentClasses = canvas ? canvas.className : 'pf-theme-dark p-5';
+        const inner = canvas ? canvas.innerHTML : '';
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ builder_data.full_name }} - Portfolio</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; font-family: 'Inter', sans-serif; }
+.pf-theme-dark { background: #0f172a; color: #f8fafc; min-height: 100vh; }
+.pf-theme-dark .pf-card { background: #1e293b; border: 1px solid #334155; color: #f8fafc; }
+.pf-theme-dark .pf-muted { color: #94a3b8 !important; }
+.pf-theme-dark .pf-accent { color: #34d399; }
+.pf-theme-dark .pf-badge { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+.pf-theme-emerald { background: linear-gradient(150deg, #f0fdf4 0%, #ffffff 50%, #ecfeff 100%); color: #0f172a; min-height: 100vh; }
+.pf-theme-emerald .pf-card { background: #ffffff; border: 1px solid #d1fae5; color: #0f172a; }
+.pf-theme-emerald .pf-muted { color: #64748b !important; }
+.pf-theme-emerald .pf-accent { color: #059669; }
+.pf-theme-emerald .pf-badge { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.pf-theme-indigo { background: linear-gradient(150deg, #1e1b4b 0%, #0f172a 100%); color: #f8fafc; min-height: 100vh; }
+.pf-theme-indigo .pf-card { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; }
+.pf-theme-indigo .pf-muted { color: #cbd5e1 !important; }
+.pf-theme-indigo .pf-accent { color: #818cf8; }
+.pf-theme-indigo .pf-badge { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.4); }
+.pf-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; margin: 4px; }
+</style>
+</head>
+<body class="${currentClasses}">
+<div class="container py-5">${inner}</div>
+</body>
+</html>`;
+    }
+
+    function downloadPortfolioHTML() {
+        const html = getStandalonePortfolioHTML();
+        const blob = new Blob([html], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "{{ builder_data.full_name|slugify }}-portfolio.html";
+        a.click();
+    }
+
+    function openPortfolioNewTab() {
+        const html = getStandalonePortfolioHTML();
+        const blob = new Blob([html], { type: 'text/html' });
+        window.open(URL.createObjectURL(blob), '_blank');
+    }
+</script>
+{% endblock %}

@@ -27,16 +27,28 @@
         
         <div class="col-lg-6">
             <div class="card p-4 p-md-5 shadow-lg border-0" style="border-radius: 20px;">
+                <!-- Quick Switcher Tabs for Resume vs Portfolio -->
+                <div class="d-flex bg-light p-1 rounded-pill mb-4 border">
+                    <button type="button" id="tabBtnResume" class="btn rounded-pill flex-fill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 btn-primary shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2v9.255S12 12 8 12s-5 1.755-5 1.755V2a1 1 0 0 1 1-1h5.5v2z"/></svg>
+                        <span>Resume</span>
+                    </button>
+                    <button type="button" id="tabBtnPortfolio" class="btn rounded-pill flex-fill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg>
+                        <span>Portfolio</span>
+                    </button>
+                </div>
+
                 <div class="upload-zone mb-4">
                     <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary mb-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <h4 class="fw-bold mb-2">Upload your document</h4>
-                    <p class="text-muted mb-4">Select a file to check your score</p>
+                    <h4 class="fw-bold mb-2" id="uploadHeading">Upload your resume</h4>
+                    <p class="text-muted mb-4" id="uploadSubheading">Select a resume file to check your ATS score</p>
                     
                     <form method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
                         {{ form|crispy }}
-                        <small class="text-muted d-block mt-2">Supported formats: PDF, DOCX, TXT, HTML or direct URL link</small>
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 py-3" style="font-size: 1.1rem;">Check My Document</button>
+                        <small class="text-muted d-block mt-2" id="formatHint">Supported formats: PDF, DOCX, TXT, HTML</small>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 py-3" id="submitDocBtn" style="font-size: 1.1rem;">Check My Resume</button>
                     </form>
                 </div>
                 
@@ -64,19 +76,64 @@
     document.addEventListener('DOMContentLoaded', function() {
         const docTypeSelect = document.getElementById('docTypeSelect');
         const urlInputDiv = document.getElementById('div_id_portfolio_url');
+        const tabBtnResume = document.getElementById('tabBtnResume');
+        const tabBtnPortfolio = document.getElementById('tabBtnPortfolio');
+        const uploadHeading = document.getElementById('uploadHeading');
+        const uploadSubheading = document.getElementById('uploadSubheading');
+        const formatHint = document.getElementById('formatHint');
+        const submitDocBtn = document.getElementById('submitDocBtn');
         
-        function toggleUrlInput() {
-            if (docTypeSelect.value === 'portfolio') {
-                urlInputDiv.style.display = 'block';
-            } else {
-                urlInputDiv.style.display = 'none';
-                document.getElementById('urlInput').value = '';
+        function updateUIForDocType() {
+            const isPortfolio = docTypeSelect && docTypeSelect.value === 'portfolio';
+            if (urlInputDiv) {
+                urlInputDiv.style.display = isPortfolio ? 'block' : 'none';
+                if (!isPortfolio) {
+                    const urlInput = document.getElementById('urlInput');
+                    if (urlInput) urlInput.value = '';
+                }
+            }
+            if (tabBtnResume && tabBtnPortfolio) {
+                if (isPortfolio) {
+                    tabBtnPortfolio.classList.add('btn-primary', 'shadow-sm');
+                    tabBtnPortfolio.classList.remove('text-muted');
+                    tabBtnResume.classList.remove('btn-primary', 'shadow-sm');
+                    tabBtnResume.classList.add('text-muted');
+                } else {
+                    tabBtnResume.classList.add('btn-primary', 'shadow-sm');
+                    tabBtnResume.classList.remove('text-muted');
+                    tabBtnPortfolio.classList.remove('btn-primary', 'shadow-sm');
+                    tabBtnPortfolio.classList.add('text-muted');
+                }
+            }
+            if (uploadHeading) {
+                uploadHeading.textContent = isPortfolio ? 'Analyze your portfolio' : 'Upload your resume';
+            }
+            if (uploadSubheading) {
+                uploadSubheading.textContent = isPortfolio ? 'Provide a portfolio URL or upload a file to check your score' : 'Select a resume file to check your ATS score';
+            }
+            if (formatHint) {
+                formatHint.textContent = isPortfolio ? 'Supported: Direct Portfolio URL link, HTML, or PDF' : 'Supported formats: PDF, DOCX, TXT, HTML';
+            }
+            if (submitDocBtn) {
+                submitDocBtn.textContent = isPortfolio ? 'Check My Portfolio' : 'Check My Resume';
             }
         }
         
-        if (docTypeSelect && urlInputDiv) {
-            docTypeSelect.addEventListener('change', toggleUrlInput);
-            toggleUrlInput(); // initial state
+        if (docTypeSelect) {
+            docTypeSelect.addEventListener('change', updateUIForDocType);
+            if (tabBtnResume) {
+                tabBtnResume.addEventListener('click', function() {
+                    docTypeSelect.value = 'resume';
+                    updateUIForDocType();
+                });
+            }
+            if (tabBtnPortfolio) {
+                tabBtnPortfolio.addEventListener('click', function() {
+                    docTypeSelect.value = 'portfolio';
+                    updateUIForDocType();
+                });
+            }
+            updateUIForDocType(); // initial state
         }
     });
 </script>
